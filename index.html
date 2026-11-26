@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11111b"><meta name="description" content="استودیو هوش مصنوعی فرزاد برای آماده‌سازی پروژه‌های تصویر، پوستر و ویدئو"><title>استودیو هوش مصنوعی فرزاد</title>
+<style>
+:root{--bg:#0d0d16;--panel:#171725;--panel2:#202033;--line:#303047;--text:#f5f3ff;--muted:#aaa8bf;--gold:#e7bd72;--purple:#9c83ff;--green:#68d5ad}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#33264f 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),#8c65e8);display:grid;place-items:center;color:#17121f;font-size:25px;font-weight:bold}.brand h1{font-size:20px;margin:0 0 5px}.brand p{margin:0;color:var(--muted);font-size:12px}.status{border:1px solid #51436d;color:#d6c8ff;padding:9px 13px;border-radius:99px;font-size:12px}.hero{margin:10px 0 25px}.hero h2{font-size:clamp(25px,4vw,38px);margin:0 0 10px}.hero h2 span{color:var(--gold)}.hero p{color:var(--muted);line-height:1.9;margin:0;max-width:760px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:12px 17px;border-radius:13px;cursor:pointer;font:inherit}.tab.active{background:linear-gradient(120deg,#493b6d,#2a2440);border-color:#8c73d4;color:white}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.card{background:linear-gradient(160deg,#1b1b2b,#141420);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 15px 40px #0003}.card h3{font-size:16px;margin:0 0 17px}.field{margin-bottom:16px}.field label{display:block;color:#d8d5e8;font-size:13px;margin-bottom:8px}.field textarea,.field input,.field select{width:100%;background:#10101a;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;font:inherit;outline:none}.field textarea{min-height:125px;resize:vertical;line-height:1.9}.field textarea:focus,.field input:focus,.field select:focus{border-color:var(--purple)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #5c5578;background:#11111d;border-radius:13px;padding:17px;text-align:center;color:var(--muted);font-size:13px}.upload input{display:block;width:100%;margin-top:10px;font-size:12px}.upload:focus-within{border-color:var(--purple)}.secondary{border:1px solid var(--line);background:#242238;color:var(--text);border-radius:11px;padding:11px 14px;font:inherit;cursor:pointer}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:1}.notice[role="status"]{min-height:48px}.upload strong{display:block;color:#eee;margin-bottom:6px}.primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(100deg,#d6ad62,#a58aff);color:#171321;font-weight:bold;font-size:15px;cursor:pointer}.primary:disabled{opacity:.55;cursor:not-allowed}.preview{min-height:370px;border:1px dashed #49465e;border-radius:16px;background:radial-gradient(circle at 50% 40%,#29223d,#11111b 70%);display:grid;place-items:center;text-align:center;padding:20px;overflow:hidden}.preview img{max-width:100%;max-height:450px;border-radius:12px}.placeholder .symbol{font-size:54px;margin-bottom:12px}.placeholder p{color:var(--muted);font-size:13px;line-height:1.8}.notice{margin-top:14px;padding:12px 14px;border-radius:12px;background:#282316;border:1px solid #62502d;color:#e8d5a8;font-size:12px;line-height:1.9}.foot{color:#77758d;font-size:11px;text-align:center;margin:25px 0 5px}.hidden{display:none!important}@media(max-width:780px){.wrap{padding:16px}.layout{grid-template-columns:1fr}.preview{min-height:260px}.status{display:none}.top{margin-bottom:20px}.two{grid-template-columns:1fr 1fr}}
+
+/* Functional creative tools */
+.tools{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.tool-card{background:linear-gradient(160deg,#1b1b2b,#141420);border:1px solid var(--line);border-radius:20px;padding:20px}.tool-card h3{margin:0 0 14px;font-size:16px}.tool-card p,.hint{color:var(--muted);font-size:12px;line-height:1.9}.tool-card input,.tool-card textarea,.tool-card select{width:100%;background:#10101a;border:1px solid var(--line);border-radius:11px;color:white;padding:11px;font:inherit;margin:5px 0 12px}.tool-card textarea{min-height:76px}.tool-actions{display:flex;gap:8px;flex-wrap:wrap}.tool-actions button{flex:1;min-width:130px}.canvas-wrap{background:#10101a;border:1px dashed #49465e;border-radius:14px;padding:10px;text-align:center}.canvas-wrap canvas{max-width:100%;max-height:560px;border-radius:8px}.progress{height:8px;background:#302d42;border-radius:9px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--purple));transition:width .2s}.pill-note{padding:10px;border-radius:10px;background:#202033;color:#cfc8e8;font-size:12px;line-height:1.8;margin-top:10px}.tool-card button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:780px){.tools{grid-template-columns:1fr}}
+
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">ف</div><div><h1>استودیو هوش مصنوعی فرزاد</h1><p>استودیوی خلاقیت تصویری و ویدئویی</p></div></div><div class="status">نسخه توسعه‌یافته · آماده اتصال امن به موتورهای هوش مصنوعی</div></header>
+<section class="hero"><h2>ایده‌ات را به <span>تصویر و فیلم</span> تبدیل کن</h2><p>برای ساخت تصویر، پوستر یا ویدئو توضیحت را بنویس، سبک دلخواهت را انتخاب کن و پروژه‌ات را آماده کن. این نسخه، محیط اولیه استودیو و گردش کار را فراهم می‌کند.</p></section>
+<nav class="tabs" aria-label="نوع پروژه"><button class="tab active" data-mode="image" aria-pressed="true">✦ تولید عکس</button><button class="tab" data-mode="poster" aria-pressed="false">▣ طراحی پوستر</button><button class="tab" data-mode="video" aria-pressed="false">▶ ساخت فیلم</button><button class="tab" data-mode="animate" aria-pressed="false">▧ تبدیل عکس به فیلم</button></nav>
+<section class="layout"><div class="card"><h3 id="formTitle">مشخصات تصویر</h3><div class="field"><label for="prompt">توضیح چیزی که می‌خواهی بسازی</label><textarea id="prompt" maxlength="20000" placeholder="مثلاً: یک تصویر تبلیغاتی سینمایی، نور طلایی، جزئیات واقع‌گرایانه..."></textarea></div>
+<div class="field hidden" id="posterTextWrap"><label for="posterText">متن دقیق روی پوستر</label><textarea id="posterText" maxlength="20000" placeholder="عنوان، تاریخ، مکان و اطلاعاتی که باید دقیقاً نوشته شوند"></textarea></div>
+<div class="field hidden" id="uploadWrap"><label>تصویر مرجع</label><label class="upload"><strong>＋ انتخاب تصویر از دستگاه</strong><span>PNG یا JPG</span><input type="file" id="file" accept="image/png,image/jpeg,image/webp" aria-label="انتخاب تصویر مرجع"></label></div>
+<div class="two"><div class="field"><label for="style">سبک بصری</label><select id="style"><option>سینمایی و واقع‌گرایانه</option><option>تبلیغاتی و تجاری</option><option>مینیمال و مدرن</option><option>سه‌بعدی</option><option>هنری و فانتزی</option><option>مستند و طبیعی</option></select></div><div class="field"><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="9:16">عمودی ۹:۱۶ · شورتس</option><option value="16:9">افقی ۱۶:۹ · یوتیوب</option><option value="1:1">مربع ۱:۱</option><option value="4:5">پرتره ۴:۵</option><option value="A4">صفحه A4</option></select></div></div>
+<div class="two hidden" id="videoOptions"><div class="field"><label for="duration">مدت ویدئو</label><select id="duration"><option>۵ ثانیه</option><option selected>۱۰ ثانیه</option><option>۱۵ ثانیه</option><option>۲۰ ثانیه</option><option>۳۰ ثانیه</option></select></div><div class="field"><label for="scenes">تعداد صحنه</label><select id="scenes"><option>۱ صحنه</option><option selected>۴ صحنه</option><option>۶ صحنه</option><option>۸ صحنه</option></select></div></div>
+<button class="primary" id="generate" type="button">آماده‌سازی درخواست تولید</button><div class="actions"><button class="secondary" id="saveProject" type="button">ذخیره پروژه</button><button class="secondary" id="restoreProject" type="button">بازیابی آخرین پروژه</button><button class="secondary" id="clearProject" type="button">پاک‌کردن ذخیره</button></div><div class="notice" id="notice" role="status" aria-live="polite">ابزارهای محلی پوستر، ویدئوی اسلایدی و گفتار مرورگر در دسترس‌اند. تولید مولد تصویر و ویدئوی هوش مصنوعی پس از اتصال امن موتورهای مربوطه فعال می‌شود؛ کلید خصوصی را در این صفحه وارد نکنید.</div></div>
+<div class="card"><h3>پیش‌نمایش پروژه</h3><div class="preview" id="preview" aria-live="polite" aria-atomic="true"><div class="placeholder"><div class="symbol">✧</div><strong>فضای پیش‌نمایش</strong><p>پس از انتخاب تصویر مرجع یا اتصال موتور تولید، نتیجه اینجا نمایش داده می‌شود.</p></div></div><p id="resultText" style="color:var(--muted);font-size:12px;line-height:1.8;margin:13px 2px 0">هنوز پروژه‌ای آماده نشده است.</p></div></section>
+
+<section class="tools" aria-label="ابزارهای اجرایی استودیو">
+ <div class="tool-card">
+  <h3>🎨 کارگاه طراحی پوستر و خروجی تصویر</h3>
+  <p>پوستر را همین‌جا و بدون نیاز به اتصال سرویس خارجی بسازید و به‌صورت PNG دریافت کنید.</p>
+  <label>عنوان اصلی</label><input id="posterTitle" maxlength="120" value="ایده‌های بزرگ، از یک قدم شروع می‌شوند">
+  <label>متن توضیحی</label><textarea id="posterSub" maxlength="500">استودیو هوش مصنوعی فرزاد</textarea>
+  <label>متن پایانی / نام برند</label><input id="posterBrand" maxlength="80" value="استودیو هوش مصنوعی فرزاد">
+  <div class="two"><div><label>رنگ پس‌زمینه</label><input id="posterBg" type="color" value="#17152a"></div><div><label>رنگ تأکیدی</label><input id="posterAccent" type="color" value="#e7bd72"></div></div>
+  <label>ابعاد پوستر</label><select id="posterSize"><option value="1080,1920">عمودی ۹:۱۶</option><option value="1920,1080">افقی ۱۶:۹</option><option value="1080,1080">مربع ۱:۱</option><option value="1240,1754">A4 عمودی</option></select>
+  <label>تصویر پس‌زمینه (اختیاری)</label><input id="posterImage" type="file" accept="image/png,image/jpeg,image/webp">
+  <div class="canvas-wrap"><canvas id="posterCanvas" width="540" height="960"></canvas></div>
+  <div class="tool-actions"><button class="secondary" id="renderPoster">به‌روزرسانی پوستر</button><button class="primary" id="downloadPoster">دریافت PNG</button></div>
+  <div class="pill-note">این ابزار پوستر گرافیکی و متن‌دار می‌سازد. تولید تصویر هنری کاملاً جدید با مدل مولد، نیازمند اتصال امن به موتور تصویر است.</div>
+ </div>
+ <div class="tool-card">
+  <h3>🎬 کارگاه ساخت ویدئوی اسلایدی</h3>
+  <p>چند تصویر انتخاب کنید، متن صحنه‌ها را وارد کنید و یک ویدئوی WebM قابل دریافت بسازید (بسته به پشتیبانی مرورگر).</p>
+  <label>انتخاب تصاویر صحنه (به‌ترتیب)</label><input id="videoImages" type="file" accept="image/*" multiple>
+  <label>متن روی صحنه‌ها (هر خط یک صحنه)</label><textarea id="videoCaptions" placeholder="صحنه اول
+یک قدم کوچک
+ادامه بده"></textarea>
+  <div class="two"><div><label>مدت هر صحنه (ثانیه)</label><select id="sceneSeconds"><option>2</option><option selected>4</option><option>5</option><option>7</option><option>10</option></select></div><div><label>ابعاد خروجی</label><select id="videoSize"><option value="720,1280">عمودی ۹:۱۶</option><option value="1280,720">افقی ۱۶:۹</option><option value="720,720">مربع ۱:۱</option></select></div></div>
+  <label>گویندگی مرورگر (اختیاری)</label><textarea id="voiceText" placeholder="متن گویندگی فارسی را اینجا بنویسید"></textarea>
+  <div class="tool-actions"><button class="secondary" id="speakText">▶ پخش گویندگی آزمایشی</button><button class="secondary" id="stopSpeak">■ توقف صدا</button></div>
+  <div class="progress"><span id="videoProgress"></span></div><p id="videoStatus" class="hint">هنوز ویدئویی ساخته نشده است.</p>
+  <div class="tool-actions"><button class="primary" id="makeVideo">ساخت ویدئو</button><button class="secondary" id="stopVideo" disabled>توقف ساخت</button><button class="secondary" id="downloadVideo" disabled>دریافت ویدئو</button></div>
+  <video id="videoPreview" controls playsinline style="width:100%;max-height:360px;margin-top:12px;border-radius:12px;background:#08080d"></video>
+  <div class="pill-note">برای خروجی ویدئو از ضبط بوم در مرورگر استفاده می‌شود؛ صدای گویندگی در این نسخه به‌صورت جداگانه قابل پخش است و داخل فایل ویدئو ترکیب نمی‌شود.</div>
+ </div>
+ <div class="tool-card">
+  <h3>🔊 استودیوی صدا و متن</h3>
+  <p>تبدیل متن به گفتار با صداهای نصب‌شده روی دستگاه (در صورت پشتیبانی مرورگر).</p>
+  <label>متن گویندگی</label><textarea id="speechInput" placeholder="متن فارسی خود را وارد کنید..."></textarea>
+  <div class="two"><div><label>زبان</label><select id="speechLang"><option value="fa-IR">فارسی</option><option value="en-US">انگلیسی</option></select></div><div><label>سرعت گفتار</label><select id="speechRate"><option value="0.8">آرام</option><option value="1" selected>معمولی</option><option value="1.15">کمی سریع</option></select></div></div>
+  <div class="tool-actions"><button class="primary" id="playSpeech">پخش متن</button><button class="secondary" id="haltSpeech">توقف</button><button class="secondary" id="copySpeech">کپی متن</button></div>
+  <p class="hint" id="speechStatus">کیفیت و وجود صدای فارسی به دستگاه و مرورگر بستگی دارد.</p>
+ </div>
+ <div class="tool-card">
+  <h3>🔌 اتصال امن موتورهای هوش مصنوعی</h3>
+  <p>کلید API را داخل این فایل یا مرورگر وارد نکنید. در استقرار Netlify، کلید فقط در متغیر محرمانه سرور نگهداری می‌شود.</p>
+  <label>آدرس سرور امن شما</label><input id="apiBase" type="url" placeholder="https://your-domain.example">
+  <label>مسیر بررسی اتصال</label><input id="healthPath" value="/.netlify/functions/health">
+  <div class="tool-actions"><button class="secondary" id="saveApiConfig">ذخیره آدرس</button><button class="primary" id="testApi">بررسی اتصال</button></div>
+  <p id="apiStatus" class="hint">در استقرار Netlify، آدرس سرور را خالی بگذارید تا از توابع امن همان سایت استفاده شود.</p>
+  <div class="pill-note">برای فعال‌شدن تولید واقعی تصویر، ویدئو و تبدیل عکس به فیلم، باید یک backend امن به ارائه‌دهنده‌های موردنظر متصل شود. این صفحه به‌تنهایی نمی‌تواند کلید خصوصی را امن نگه دارد.</div>
+ </div>
+</section>
+
+<footer class="foot">استودیو هوش مصنوعی فرزاد · ابزارهای محلی فعال · طراحی‌شده برای موبایل و دسکتاپ</footer></main>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const tabs = [...document.querySelectorAll('.tab')];
+  const fields = {
+    prompt: $('prompt'), posterText: $('posterText'), style: $('style'),
+    ratio: $('ratio'), duration: $('duration'), scenes: $('scenes')
+  };
+  const STORAGE_KEY = 'farzad-ai-studio-project-v1';
+  const DB_NAME = 'farzad-ai-studio-db';
+  const DB_VERSION = 1;
+  const MAX_VIDEO_FILES = 12;
+  const MAX_VIDEO_TOTAL_BYTES = 100 * 1024 * 1024;
+  const STORE_NAME = 'projects';
+  const PROJECT_ID = 'last-project';
+  const MAX_FILE_BYTES = 15 * 1024 * 1024;
+  const MAX_IMAGE_EDGE = 12000;
+  const MAX_IMAGE_PIXELS = 40_000_000;
+  const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+  const labels = { image: 'تصویر', poster: 'پوستر', video: 'فیلم', animate: 'تبدیل عکس به فیلم' };
+  const titles = { image: 'مشخصات تصویر', poster: 'مشخصات پوستر', video: 'مشخصات فیلم', animate: 'تبدیل عکس به فیلم' };
+  const buttonLabels = {
+    image: 'آماده‌سازی درخواست تولید', poster: 'آماده‌سازی طراحی پوستر',
+    video: 'آماده‌سازی سناریوی فیلم', animate: 'آماده‌سازی تبدیل عکس به فیلم'
+  };
+  const ratios = { image: '9:16', poster: '9:16', video: '9:16', animate: '9:16' };
+  let mode = 'image';
+  let previewUrl = null;
+  let selectedFile = null;
+  let busy = false;
+  // Every preview request gets a token so an older, slower decode cannot
+  // overwrite a newer selection or a placeholder.
+  let previewToken = 0;
+  // Separate upload token prevents stale file-selection handlers from
+  // clearing or replacing a newer selection after asynchronous image decoding.
+  let fileSelectionToken = 0;
+
+  const optionValues = (select) => [...select.options].map(o => o.value || o.text);
+  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const setNotice = (message) => { $('notice').textContent = message; };
+  const setResult = (message) => { $('resultText').textContent = message; };
+  const clearPreviewUrl = () => {
+    previewToken += 1;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  };
+  const clearSelectedFile = () => {
+    fileSelectionToken += 1;
+    selectedFile = null;
+    $('file').value = '';
+    clearPreviewUrl();
+  };
+  const showPlaceholder = (symbol, heading, message) => {
+    clearPreviewUrl();
+    const preview = $('preview');
+    const wrap = document.createElement('div');
+    wrap.className = 'placeholder';
+    const icon = document.createElement('div');
+    icon.className = 'symbol'; icon.textContent = symbol;
+    const strong = document.createElement('strong'); strong.textContent = heading;
+    const p = document.createElement('p'); p.textContent = message;
+    wrap.append(icon, strong, p);
+    preview.replaceChildren(wrap);
+  };
+  const showImage = (file) => new Promise((resolve, reject) => {
+    clearPreviewUrl();
+    const token = previewToken;
+    const url = URL.createObjectURL(file);
+    const img = document.createElement('img');
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      callback(value);
+    };
+    img.alt = 'پیش‌نمایش تصویر مرجع';
+    img.onload = () => {
+      const dimensions = { width: img.naturalWidth, height: img.naturalHeight };
+      if (token !== previewToken) {
+        URL.revokeObjectURL(url);
+        finish(reject, new Error('preview-superseded'));
+        return;
+      }
+      previewUrl = url;
+      $('preview').replaceChildren(img);
+      finish(resolve, dimensions);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      finish(reject, new Error('image-decode'));
+    };
+    img.src = url;
+  });
+
+  function setMode(nextMode) {
+    if (!hasOwn(labels, nextMode)) return;
+    if (mode !== 'video' && mode !== 'animate') ratios[mode] = fields.ratio.value;
+    mode = nextMode;
+    tabs.forEach((tab) => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    $('formTitle').textContent = titles[mode];
+    $('posterTextWrap').classList.toggle('hidden', mode !== 'poster');
+    $('uploadWrap').classList.toggle('hidden', mode !== 'animate');
+    $('videoOptions').classList.toggle('hidden', mode !== 'video' && mode !== 'animate');
+    fields.ratio.value = (mode === 'video' || mode === 'animate') ? '9:16' : (ratios[mode] || '9:16');
+    fields.ratio.disabled = mode === 'video' || mode === 'animate';
+    $('generate').textContent = buttonLabels[mode];
+  }
+
+  function collectProject() {
+    return {
+      version: 3,
+      updatedAt: new Date().toISOString(),
+      mode,
+      prompt: fields.prompt.value.trim(),
+      posterText: fields.posterText.value,
+      style: fields.style.value,
+      ratio: fields.ratio.value,
+      duration: fields.duration.value,
+      scenes: fields.scenes.value,
+      referenceImageName: selectedFile ? selectedFile.name : null,
+      workshop: {
+        posterTitle: $('posterTitle').value, posterSub: $('posterSub').value,
+        posterBrand: $('posterBrand').value, posterBg: $('posterBg').value,
+        posterAccent: $('posterAccent').value, posterSize: $('posterSize').value,
+        videoCaptions: $('videoCaptions').value, sceneSeconds: $('sceneSeconds').value,
+        videoSize: $('videoSize').value, voiceText: $('voiceText').value,
+        speechInput: $('speechInput').value, speechLang: $('speechLang').value,
+        speechRate: $('speechRate').value
+      },
+      posterImageName: $('posterImage').files[0]?.name || null,
+      videoImageNames: [...$('videoImages').files].map(file => file.name)
+    };
+  }
+
+  function isValidProject(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+    return (data.version === 1 || data.version === 2 || data.version === 3) &&
+      typeof data.updatedAt === 'string' &&
+      Number.isFinite(Date.parse(data.updatedAt)) &&
+      typeof data.mode === 'string' && hasOwn(labels, data.mode) &&
+      typeof data.prompt === 'string' && data.prompt.length <= 20000 &&
+      typeof data.posterText === 'string' && data.posterText.length <= 20000 &&
+      typeof data.style === 'string' && optionValues(fields.style).includes(data.style) &&
+      typeof data.ratio === 'string' && optionValues(fields.ratio).includes(data.ratio) &&
+      typeof data.duration === 'string' && optionValues(fields.duration).includes(data.duration) &&
+      typeof data.scenes === 'string' && optionValues(fields.scenes).includes(data.scenes) &&
+      (data.referenceImageName === null ||
+        (typeof data.referenceImageName === 'string' && data.referenceImageName.length <= 255)) &&
+      (data.version < 3 || (() => {
+        const w = data.workshop;
+        const hex = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+        const posterSizes = ['1080,1920','1920,1080','1080,1080','1240,1754'];
+        const videoSizes = ['720,1280','1280,720','720,720'];
+        return !!w && typeof w === 'object' && !Array.isArray(w) &&
+          typeof w.posterTitle === 'string' && w.posterTitle.length <= 120 &&
+          typeof w.posterSub === 'string' && w.posterSub.length <= 500 &&
+          typeof w.posterBrand === 'string' && w.posterBrand.length <= 80 &&
+          hex(w.posterBg) && hex(w.posterAccent) && posterSizes.includes(w.posterSize) &&
+          typeof w.videoCaptions === 'string' && w.videoCaptions.length <= 20000 &&
+          ['2','4','5','7','10'].includes(w.sceneSeconds) && videoSizes.includes(w.videoSize) &&
+          typeof w.voiceText === 'string' && w.voiceText.length <= 20000 &&
+          typeof w.speechInput === 'string' && w.speechInput.length <= 20000 &&
+          ['fa-IR','en-US'].includes(w.speechLang) && ['0.8','1','1.15'].includes(w.speechRate) &&
+          (data.posterImageName === null || (typeof data.posterImageName === 'string' && data.posterImageName.length <= 255)) &&
+          Array.isArray(data.videoImageNames) && data.videoImageNames.length <= MAX_VIDEO_FILES &&
+          data.videoImageNames.every(name => typeof name === 'string' && name.length <= 255);
+      })());
+  }
+
+  function validImageBlob(blob) {
+    return typeof Blob !== 'undefined' && blob instanceof Blob &&
+      ALLOWED_TYPES.includes(blob.type) && blob.size > 0 && blob.size <= MAX_FILE_BYTES;
+  }
+
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('indexeddb-unavailable'));
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        // Close stale connections before another tab upgrades the database.
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error || new Error('indexeddb-open-failed'));
+      request.onblocked = () => reject(new Error('indexeddb-blocked'));
+    });
+  }
+
+  async function dbRequest(action, value) {
+    if (!['get', 'put', 'delete'].includes(action)) throw new Error('indexeddb-invalid-action');
+    const db = await openDatabase();
+    try {
+      return await new Promise((resolve, reject) => {
+        let requestResult;
+        let settled = false;
+        const finish = (callback, result) => {
+          if (settled) return;
+          settled = true;
+          callback(result);
+        };
+        let tx;
+        try {
+          tx = db.transaction(STORE_NAME, action === 'get' ? 'readonly' : 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const request = action === 'get' ? store.get(PROJECT_ID)
+            : action === 'put' ? store.put(value, PROJECT_ID)
+            : store.delete(PROJECT_ID);
+          request.onsuccess = () => { requestResult = request.result; };
+          request.onerror = () => finish(reject, request.error || new Error('indexeddb-request-failed'));
+          tx.oncomplete = () => finish(resolve, requestResult);
+          tx.onerror = () => finish(reject, tx.error || new Error('indexeddb-transaction-failed'));
+          tx.onabort = () => finish(reject, tx.error || new Error('indexeddb-transaction-aborted'));
+        } catch (error) {
+          finish(reject, error);
+        }
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function saveProject(showMessage = true) {
+    const metadata = collectProject();
+    try {
+      const posterFile = $('posterImage').files[0] || null;
+      const videoFiles = [...$('videoImages').files];
+      const allWorkshopFiles = [posterFile, ...videoFiles].filter(Boolean);
+      const workshopBytes = allWorkshopFiles.reduce((sum, file) => sum + file.size, 0);
+      if (posterFile && (!validImageBlob(posterFile) || posterFile.size > MAX_FILE_BYTES)) {
+        if (showMessage) setNotice('تصویر پوستر معتبر نیست؛ PNG، JPG یا WEBP تا ۱۵ مگابایت انتخاب کنید.');
+        return { ok: false, imageSaved: false };
+      }
+      if (videoFiles.length > MAX_VIDEO_FILES || videoFiles.some(file => !validImageBlob(file)) || workshopBytes > MAX_VIDEO_TOTAL_BYTES) {
+        if (showMessage) setNotice('فایل‌های کارگاه ویدئو معتبر نیستند؛ حداکثر ۱۲ تصویر و مجموع ۱۰۰ مگابایت مجاز است.');
+        return { ok: false, imageSaved: false };
+      }
+      const assets = { referenceImage: selectedFile || null, posterImage: posterFile, videoImages: videoFiles };
+      await dbRequest('put', { metadata, imageBlob: selectedFile || null, assets });
+      // Keep a metadata-only fallback for browsers where IndexedDB is later unavailable.
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(metadata)); } catch (_) { /* IndexedDB copy remains saved. */ }
+      if (showMessage) setNotice('مشخصات پروژه و فایل‌های انتخاب‌شده در حافظه همین مرورگر ذخیره شدند.');
+      return { ok: true, imageSaved: !!(selectedFile || posterFile || videoFiles.length) };
+    } catch (error) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(metadata));
+        if (showMessage) setNotice('مشخصات پروژه ذخیره شد؛ اما ذخیره فایل‌های تصویری در پایگاه داده ممکن نشد.');
+        return { ok: true, imageSaved: false };
+      } catch (_) {
+        if (showMessage) setNotice('ذخیره‌سازی انجام نشد؛ دسترسی یا فضای ذخیره‌سازی مرورگر را بررسی کنید.');
+        return { ok: false, imageSaved: false };
+      }
+    }
+  }
+
+  function applyProject(data) {
+    fields.prompt.value = data.prompt;
+    fields.posterText.value = data.posterText;
+    fields.style.value = data.style;
+    fields.ratio.value = data.ratio;
+    fields.duration.value = data.duration;
+    fields.scenes.value = data.scenes;
+    if (data.version >= 3 && data.workshop) {
+      const w = data.workshop;
+      $('posterTitle').value = w.posterTitle; $('posterSub').value = w.posterSub;
+      $('posterBrand').value = w.posterBrand; $('posterBg').value = w.posterBg;
+      $('posterAccent').value = w.posterAccent; $('posterSize').value = w.posterSize;
+      $('videoCaptions').value = w.videoCaptions; $('sceneSeconds').value = w.sceneSeconds;
+      $('videoSize').value = w.videoSize; $('voiceText').value = w.voiceText;
+      $('speechInput').value = w.speechInput; $('speechLang').value = w.speechLang;
+      $('speechRate').value = w.speechRate;
+    }
+    ratios[data.mode] = data.ratio;
+    setMode(data.mode);
+  }
+
+  async function restoreProject() {
+    if (busy) return;
+    busy = true;
+    $('restoreProject').disabled = true;
+    $('saveProject').disabled = true;
+    $('generate').disabled = true;
+    try {
+      let record = null;
+      let fallbackData = null;
+      try { record = await dbRequest('get'); } catch (_) { /* IndexedDB may be unavailable. */ }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) fallbackData = JSON.parse(raw);
+      } catch (_) { /* A valid IndexedDB copy can still be restored. */ }
+
+      // Validate both sources independently before comparing timestamps.
+      const indexedData = record && isValidProject(record.metadata) ? record.metadata : null;
+      const validFallback = isValidProject(fallbackData) ? fallbackData : null;
+      let data = indexedData;
+      if (validFallback && (!indexedData || Date.parse(validFallback.updatedAt) > Date.parse(indexedData.updatedAt))) {
+        data = validFallback;
+        record = null; // The fallback contains metadata only, not a matching image blob.
+      }
+      if (!data) {
+        setNotice((record || fallbackData)
+          ? 'اطلاعات ذخیره‌شده معتبر نیست یا قابل خواندن نیست؛ بازیابی انجام نشد.'
+          : 'پروژه ذخیره‌شده‌ای در این مرورگر پیدا نشد.');
+        return;
+      }
+
+      applyProject(data);
+      clearSelectedFile();
+      const imageBlob = record && record.metadata === data && validImageBlob(record.assets?.referenceImage || record.imageBlob)
+        ? (record.assets?.referenceImage || record.imageBlob) : null;
+      if (record && record.metadata === data && window.__farzadRestoreAssets) {
+        try { await window.__farzadRestoreAssets(record.assets || {}); }
+        catch (_) { setNotice('متن پروژه بازیابی شد؛ بخشی از فایل‌های کارگاه قابل بازیابی نبودند.'); }
+      }
+      if (imageBlob) {
+        try {
+          const restoredFile = new File([imageBlob], data.referenceImageName || 'reference-image', { type: imageBlob.type });
+          const dimensions = await showImage(restoredFile);
+          if (dimensions.width > MAX_IMAGE_EDGE || dimensions.height > MAX_IMAGE_EDGE ||
+              dimensions.width * dimensions.height > MAX_IMAGE_PIXELS) {
+            clearSelectedFile();
+            showPlaceholder('↥', 'پروژه بازیابی شد', 'تصویر ذخیره‌شده از محدودیت ابعاد بیشتر است و بارگذاری نشد.');
+          } else {
+            selectedFile = restoredFile;
+          }
+        } catch (_) {
+          clearSelectedFile();
+          showPlaceholder('↥', 'پروژه بازیابی شد', 'تصویر مرجع قابل بازیابی نبود؛ لطفاً آن را دوباره انتخاب کنید.');
+        }
+      } else {
+        showPlaceholder('↥', 'پروژه بازیابی شد', data.referenceImageName
+          ? 'برای استفاده دوباره از تصویر «' + data.referenceImageName + '»، لطفاً فایل را مجدداً انتخاب کنید.'
+          : 'مشخصات پروژه با موفقیت بازیابی شد.');
+      }
+      setResult('مشخصات پروژه بازیابی شد؛ هنوز خروجی هوش مصنوعی تولید نشده است.');
+      setNotice(selectedFile
+        ? 'پروژه و تصویر مرجع با موفقیت بازیابی شدند.'
+        : 'مشخصات پروژه بازیابی شد. اگر تصویر مرجع ذخیره نشده بود، باید دوباره انتخاب شود.');
+    } finally {
+      busy = false;
+      $('restoreProject').disabled = false;
+      $('saveProject').disabled = false;
+      $('generate').disabled = false;
+    }
+  }
+
+  async function handleFileChange(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (busy) {
+      event.target.value = '';
+      setNotice('در حال انجام عملیات هستیم؛ پس از پایان آن دوباره تصویر را انتخاب کنید.');
+      return;
+    }
+    clearSelectedFile();
+    const selectionToken = fileSelectionToken;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      showPlaceholder('!', 'فایل نامعتبر', 'فقط فایل PNG، JPG یا WEBP قابل استفاده است.');
+      setNotice('فرمت فایل پشتیبانی نمی‌شود. فقط PNG، JPG و WEBP مجاز هستند.');
+      return;
+    }
+    if (file.size === 0 || file.size > MAX_FILE_BYTES) {
+      showPlaceholder('!', 'حجم نامعتبر', 'حجم فایل باید بیشتر از صفر و حداکثر ۱۵ مگابایت باشد.');
+      setNotice('حجم فایل باید بیشتر از صفر و حداکثر ۱۵ مگابایت باشد.');
+      return;
+    }
+    try {
+      const dimensions = await showImage(file);
+      if (selectionToken !== fileSelectionToken) return;
+      if (dimensions.width > MAX_IMAGE_EDGE || dimensions.height > MAX_IMAGE_EDGE || dimensions.width * dimensions.height > MAX_IMAGE_PIXELS) {
+        clearSelectedFile();
+        showPlaceholder('!', 'ابعاد تصویر زیاد است', 'تصویر باید حداکثر ۱۲۰۰۰ پیکسل در هر ضلع و ۴۰ مگاپیکسل باشد.');
+        setNotice('ابعاد تصویر بیش از حد مجاز است؛ تصویر کوچک‌تری انتخاب کنید.');
+        return;
+      }
+      selectedFile = file;
+      setNotice('تصویر مرجع با موفقیت بارگذاری شد.');
+      setResult('تصویر مرجع انتخاب شد: ' + file.name + ' · حجم: ' + (file.size / 1024 / 1024).toFixed(2) + ' مگابایت');
+    } catch (error) {
+      // A superseded decode belongs to an older selection; it must not
+      // disturb the preview or status of the newer file.
+      if (selectionToken !== fileSelectionToken || (error && error.message === 'preview-superseded')) return;
+      clearSelectedFile();
+      showPlaceholder('!', 'خطای تصویر', 'فایل انتخاب‌شده خراب یا غیرقابل‌خواندن است.');
+      setNotice('تصویر قابل خواندن نیست. فایل دیگری انتخاب کنید.');
+    }
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+  $('file').addEventListener('change', handleFileChange);
+
+  async function requestRealImage(promptText) {
+    const base = ($('apiBase').value.trim() || window.location.origin).replace(/\/+$/, '');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 55000);
+    try {
+      const response = await fetch(base + '/.netlify/functions/generate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ prompt: promptText, ratio: fields.ratio.value, style: fields.style.value }),
+        signal: controller.signal
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || ('خطای سرور: HTTP ' + response.status));
+      if (typeof payload.image !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload.image) || payload.image.length < 100) {
+        throw new Error('پاسخ سرور تصویر معتبر ندارد.');
+      }
+      const image = document.createElement('img');
+      image.alt = 'تصویر تولیدشده با هوش مصنوعی';
+      image.src = 'data:image/png;base64,' + payload.image;
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('فایل تصویری برگشتی قابل نمایش نیست.'));
+      });
+      $('preview').replaceChildren(image);
+      setResult('تصویر با موتور هوش مصنوعی تولید شد · مدل: ' + (payload.model || 'OpenAI'));
+      setNotice('تولید تصویر با موفقیت انجام شد.');
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw new Error('زمان انتظار تولید تصویر تمام شد؛ دوباره تلاش کنید.');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  $('generate').addEventListener('click', async () => {
+    if (busy) return;
+    const prompt = fields.prompt.value.trim();
+    if (!prompt) { setNotice('لطفاً ابتدا توضیح پروژه را بنویسید.'); fields.prompt.focus(); return; }
+    if (mode === 'image') {
+      busy = true;
+      $('generate').disabled = true;
+      $('saveProject').disabled = true;
+      $('restoreProject').disabled = true;
+      setNotice('درخواست امن تولید تصویر به سرور ارسال شد؛ لطفاً منتظر بمانید…');
+      try { await requestRealImage(prompt); }
+      catch (error) {
+        setNotice('تولید تصویر انجام نشد: ' + (error && error.message ? error.message : 'خطای نامشخص') +
+          ' · آدرس سرور و تنظیم OPENAI_API_KEY را بررسی کنید.');
+      } finally {
+        busy = false;
+        $('generate').disabled = false;
+        $('saveProject').disabled = false;
+        $('restoreProject').disabled = false;
+      }
+      return;
+    }
+    if (mode === 'poster' && !fields.posterText.value.trim()) {
+      setNotice('لطفاً متن دقیق موردنظر برای پوستر را وارد کنید.'); fields.posterText.focus(); return;
+    }
+    if (mode === 'animate' && !selectedFile) { setNotice('برای تبدیل عکس به فیلم، ابتدا یک تصویر معتبر انتخاب کنید.'); $('file').focus(); return; }
+    busy = true;
+    $('generate').disabled = true;
+    $('saveProject').disabled = true;
+    $('restoreProject').disabled = true;
+    try {
+      const data = collectProject();
+      const fileName = selectedFile ? selectedFile.name : null;
+      const saved = await saveProject(false);
+      setResult('درخواست ' + labels[mode] + ' آماده شد. نسبت: ' + data.ratio + ' · سبک: ' + data.style +
+        ((mode === 'video' || mode === 'animate') ? ' · مدت: ' + data.duration + ' · صحنه‌ها: ' + data.scenes : '') +
+        (fileName ? ' · تصویر مرجع: ' + fileName : ''));
+      showPlaceholder('✓', 'درخواست آماده است', 'مشخصات پروژه آماده شد. تولید واقعی تا زمان اتصال موتور هوش مصنوعی و سرویس امن سمت سرور فعال نیست.');
+      setNotice(saved.ok
+        ? (saved.imageSaved ? 'درخواست آماده شد؛ پروژه و تصویر مرجع ذخیره شدند. هنوز هیچ تصویر یا ویدئویی تولید نشده است.' : 'درخواست آماده شد؛ مشخصات ذخیره شدند اما تصویر مرجع ذخیره نشد. هنوز تولید واقعی فعال نیست.')
+        : 'درخواست آماده شد، اما ذخیره‌سازی موفق نبود. هنوز هیچ تصویر یا ویدئویی تولید نشده است.');
+    } finally {
+      busy = false;
+      $('generate').disabled = false;
+      $('saveProject').disabled = false;
+      $('restoreProject').disabled = false;
+    }
+  });
+  $('saveProject').addEventListener('click', async () => {
+    if (busy) return;
+    busy = true; $('saveProject').disabled = true;
+    try { await saveProject(true); }
+    finally { busy = false; $('saveProject').disabled = false; }
+  });
+  $('restoreProject').addEventListener('click', restoreProject);
+  $('clearProject').addEventListener('click', async () => {
+    if (busy) return;
+    if (!window.confirm('ذخیره آخرین پروژه و تصویر مرجع آن از این مرورگر پاک شود؟')) return;
+    busy = true;
+    $('clearProject').disabled = true;
+    $('saveProject').disabled = true;
+    $('restoreProject').disabled = true;
+    $('generate').disabled = true;
+    try {
+      let dbDeleted = false;
+      let fallbackDeleted = false;
+      try {
+        await dbRequest('delete');
+        dbDeleted = true;
+      } catch (_) { /* Report partial deletion below. */ }
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        fallbackDeleted = localStorage.getItem(STORAGE_KEY) === null;
+      } catch (_) { /* Report partial deletion below. */ }
+
+      if (dbDeleted && fallbackDeleted) {
+        setNotice('ذخیره آخرین پروژه از این مرورگر پاک شد. فایل انتخاب‌شده فعلی در فرم باقی می‌ماند.');
+      } else if (fallbackDeleted) {
+        setNotice('نسخه پشتیبان پاک شد، اما حذف اطلاعات پایگاه داده تأیید نشد؛ ممکن است بخشی از ذخیره باقی مانده باشد.');
+      } else {
+        setNotice('پاک‌کردن کامل ذخیره‌سازی تأیید نشد؛ ممکن است اطلاعاتی در مرورگر باقی مانده باشد.');
+      }
+    } finally {
+      busy = false;
+      $('clearProject').disabled = false;
+      $('saveProject').disabled = false;
+      $('restoreProject').disabled = false;
+      $('generate').disabled = false;
+    }
+  });
+  window.addEventListener('beforeunload', clearPreviewUrl);
+  setMode('image');
+})();
+
+
+// Local production tools: poster renderer, browser speech and slideshow video.
+(() => {
+ 'use strict'; const $=id=>document.getElementById(id); let posterPhoto=null, videoBlob=null, videoUrl=null, activeRecorder=null, videoCancelRequested=false;
+ const poster=$('posterCanvas'), pctx=poster.getContext('2d');
+ function drawPoster(){const [w,h]=$('posterSize').value.split(',').map(Number);poster.width=w;poster.height=h;const bg=$('posterBg').value,accent=$('posterAccent').value; pctx.fillStyle=bg;pctx.fillRect(0,0,w,h);
+  const grad=pctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#ffffff10');grad.addColorStop(1,accent+'55');pctx.fillStyle=grad;pctx.fillRect(0,0,w,h);
+  if(posterPhoto){const scale=Math.max(w/posterPhoto.width,h/posterPhoto.height),sw=posterPhoto.width*scale,sh=posterPhoto.height*scale;pctx.globalAlpha=.38;pctx.drawImage(posterPhoto,(w-sw)/2,(h-sh)/2,sw,sh);pctx.globalAlpha=1;}
+  pctx.fillStyle='#00000055';pctx.fillRect(0,h*.12,w,h*.76);pctx.textAlign='center';pctx.direction='rtl';pctx.fillStyle=accent;pctx.font=`bold ${Math.round(w*.055)}px Tahoma,Arial`;pctx.fillText('✦  استودیو خلاقیت  ✦',w/2,h*.25);
+  pctx.fillStyle='#ffffff';let title=$('posterTitle').value||'عنوان پوستر';let max=Math.round(w*.78),font=Math.round(w*.09);pctx.font=`bold ${font}px Tahoma,Arial`;while(pctx.measureText(title).width>max&&font>22){font-=2;pctx.font=`bold ${font}px Tahoma,Arial`;}
+  const words=title.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(pctx.measureText(test).width>max&&line){lines.push(line);line=word}else line=test;}if(line)lines.push(line);let y=h*.43;pctx.font=`bold ${font}px Tahoma,Arial`;for(const l of lines){pctx.fillText(l,w/2,y);y+=font*1.45;}
+  pctx.fillStyle='#f1edf8';pctx.font=`${Math.round(w*.038)}px Tahoma,Arial`;const sub=$('posterSub').value;const subLines=[];let sl='';for(const word of sub.split(/\s+/)){const t=sl?sl+' '+word:word;if(pctx.measureText(t).width>max&&sl){subLines.push(sl);sl=word}else sl=t;}if(sl)subLines.push(sl);y+=font*.7;for(const l of subLines.slice(0,4)){pctx.fillText(l,w/2,y);y+=Math.round(w*.055);}
+  pctx.fillStyle=accent;pctx.fillRect(w*.28,h*.78,w*.44,Math.max(3,w*.004));pctx.fillStyle='#fff';pctx.font=`bold ${Math.round(w*.032)}px Tahoma,Arial`;pctx.fillText($('posterBrand').value||' ',w/2,h*.84);pctx.fillStyle='#ffffff99';pctx.font=`${Math.round(w*.02)}px Tahoma,Arial`;pctx.fillText('CREATIVE AI STUDIO',w/2,h*.91);
+ }
+ ['posterTitle','posterSub','posterBrand','posterBg','posterAccent','posterSize'].forEach(id=>$(id).addEventListener('input',drawPoster));
+ $('posterImage').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||(f.size<=0||f.size>15*1024*1024)){e.target.value='';alert('فقط PNG، JPG یا WEBP تا حداکثر ۱۵ مگابایت مجاز است.');return;}const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(im.naturalWidth>12000||im.naturalHeight>12000||im.naturalWidth*im.naturalHeight>40000000){URL.revokeObjectURL(u);e.target.value='';alert('ابعاد تصویر بیش از حد مجاز است.');return;}posterPhoto=im;drawPoster();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);e.target.value='';alert('تصویر قابل خواندن نیست')};im.src=u;});$('renderPoster').onclick=drawPoster;$('downloadPoster').onclick=()=>{drawPoster();poster.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='farzad-ai-poster.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},'image/png')};drawPoster();
+ window.__farzadRestoreAssets = async (assets) => {
+   const assignFiles = (input, files) => {
+     if (!files?.length) { input.value=''; return; }
+     const transfer = new DataTransfer(); files.forEach(file => transfer.items.add(file)); input.files = transfer.files;
+     input.dispatchEvent(new Event('change', { bubbles:true }));
+   };
+   if (assets.posterImage instanceof Blob && assets.posterImage.size <= 15*1024*1024) {
+     const f = new File([assets.posterImage], assets.posterImage.name || ('poster-reference.'+(assets.posterImage.type==='image/png'?'png':assets.posterImage.type==='image/webp'?'webp':'jpg')), {type:assets.posterImage.type});
+     assignFiles($('posterImage'), [f]);
+   } else $('posterImage').value='';
+   const videoFiles = Array.isArray(assets.videoImages) ? assets.videoImages.filter(f => f instanceof Blob && f.size>0 && f.size<=15*1024*1024).slice(0,12).map((b,i)=>new File([b], b.name || ('scene-'+(i+1)), {type:b.type})) : [];
+   assignFiles($('videoImages'), videoFiles);
+ };
+ function say(text,lang,rate,status){if(!('speechSynthesis'in window)){status.textContent='مرورگر شما از گفتار پشتیبانی نمی‌کند.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;u.onstart=()=>status.textContent='در حال پخش گفتار…';u.onend=()=>status.textContent='پخش گفتار پایان یافت.';u.onerror=()=>status.textContent='پخش گفتار انجام نشد؛ تنظیمات صدای دستگاه را بررسی کنید.';speechSynthesis.speak(u)}
+ $('playSpeech').onclick=()=>{const t=$('speechInput').value.trim();if(!t){$('speechStatus').textContent='ابتدا متن را وارد کنید.';return;}say(t,$('speechLang').value,Number($('speechRate').value),$('speechStatus'))};$('haltSpeech').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();$('speechStatus').textContent='گفتار متوقف شد.'};$('copySpeech').onclick=async()=>{try{await navigator.clipboard.writeText($('speechInput').value);$('speechStatus').textContent='متن کپی شد.'}catch(_){$('speechStatus').textContent='کپی خودکار ممکن نیست؛ متن را دستی انتخاب کنید.'}};
+ $('speakText').onclick=()=>{const t=$('voiceText').value.trim();if(t)say(t,'fa-IR',1,$('videoStatus'));else $('videoStatus').textContent='متن گویندگی را وارد کنید.'};$('stopSpeak').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
+ $('videoImages').addEventListener('change',e=>{
+   const files=[...e.target.files];
+   const total=files.reduce((sum,file)=>sum+file.size,0);
+   const invalid=files.length>12 || total>100*1024*1024 || files.some(file=>!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>15*1024*1024);
+   if(invalid){e.target.value='';$('videoStatus').textContent='انتخاب نامعتبر بود؛ حداکثر ۱۲ تصویر PNG/JPG/WEBP، هرکدام تا ۱۵ مگابایت و مجموعاً تا ۱۰۰ مگابایت مجاز است.';return;}
+   $('videoStatus').textContent=files.length?`${files.length} تصویر معتبر برای ساخت ویدئو انتخاب شد.`:'هنوز تصویری انتخاب نشده است.';
+ });
+ async function makeVideo(){
+  const files=[...$('videoImages').files];
+  if(!files.length){$('videoStatus').textContent='حداقل یک تصویر انتخاب کنید.';return;}
+  if(files.length>12){$('videoStatus').textContent='حداکثر ۱۲ تصویر برای هر ویدئو مجاز است.';return;}
+  const totalBytes=files.reduce((sum,file)=>sum+file.size,0);
+  if(totalBytes>100*1024*1024 || files.some(file=>!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>15*1024*1024)){
+    $('videoStatus').textContent='فقط PNG، JPG یا WEBP؛ هر تصویر حداکثر ۱۵ مگابایت و مجموع فایل‌ها حداکثر ۱۰۰ مگابایت.';return;
+  }
+  if(!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder){$('videoStatus').textContent='ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود. از Chrome یا Edge جدید استفاده کنید.';return;}
+  const [w,h]=$('videoSize').value.split(',').map(Number),seconds=Number($('sceneSeconds').value),canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+  if(!ctx){$('videoStatus').textContent='ساخت بوم ویدئو ممکن نشد.';return;}
+  const stream=canvas.captureStream(30);let mime='video/webm;codecs=vp9';
+  if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';if(!MediaRecorder.isTypeSupported(mime))mime='';
+  let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());$('videoStatus').textContent='ساخت ضبط‌کننده ممکن نشد: '+e.message;return;}
+  activeRecorder=recorder;videoCancelRequested=false;
+  const chunks=[];let recorderError=null,recordingStarted=false;
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>{recorderError=e.error||new Error('خطای ضبط ویدئو');reject(recorderError)}});
+  $('makeVideo').disabled=true;$('stopVideo').disabled=false;$('downloadVideo').disabled=true;$('videoProgress').style.width='0%';$('videoStatus').textContent='در حال آماده‌سازی تصاویر…';
+  const captions=$('videoCaptions').value.split(/\r?\n/),images=[];
+  try{
+    for(const f of files){
+      if(videoCancelRequested)throw Error('ساخت ویدئو به درخواست شما متوقف شد.');
+      const u=URL.createObjectURL(f),im=new Image();
+      try{await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('یکی از تصاویر قابل خواندن نیست.'));im.src=u});}
+      catch(e){URL.revokeObjectURL(u);throw e;}
+      if(im.naturalWidth>12000||im.naturalHeight>12000||im.naturalWidth*im.naturalHeight>40000000){URL.revokeObjectURL(u);throw Error('ابعاد یکی از تصاویر بیش از حد مجاز است.');}
+      images.push({im,u});
+    }
+    if(!images.length)throw Error('هیچ تصویر معتبری پیدا نشد');
+    recorder.start(1000);recordingStarted=true;
+    for(let i=0;i<images.length;i++){
+      const {im}=images[i],scale=Math.max(w/im.width,h/im.height),dw=im.width*scale,dh=im.height*scale,start=performance.now();
+      while(performance.now()-start<seconds*1000){
+        if(videoCancelRequested)throw Error('ساخت ویدئو به درخواست شما متوقف شد.');
+        ctx.fillStyle='#080810';ctx.fillRect(0,0,w,h);
+        const elapsed=(performance.now()-start)/(seconds*1000),zoom=1+elapsed*.035,zw=dw*zoom,zh=dh*zoom;
+        ctx.drawImage(im,(w-zw)/2,(h-zh)/2,zw,zh);
+        const cap=(captions[i]||'').trim();
+        if(cap){ctx.fillStyle='#00000099';ctx.fillRect(0,h*.76,w,h*.16);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.direction='rtl';ctx.font=`bold ${Math.round(w*.055)}px Tahoma,Arial`;ctx.fillText(cap,w/2,h*.85,w*.88);}
+        await new Promise(r=>setTimeout(r,33));
+        $('videoProgress').style.width=((i+(performance.now()-start)/(seconds*1000))/images.length*100)+'%';
+      }
+    }
+    if(recorder.state!=='inactive')recorder.stop();await done;
+    if(recorderError)throw recorderError;
+    videoBlob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    if(!videoBlob.size)throw Error('فایل ویدئویی خالی تولید شد.');
+    if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);
+    $('videoPreview').src=videoUrl;$('downloadVideo').disabled=false;$('videoProgress').style.width='100%';
+    $('videoStatus').textContent=`ویدئو آماده شد: ${images.length} صحنه · ${(videoBlob.size/1024/1024).toFixed(2)} مگابایت · قالب ${videoBlob.type}`;
+  }catch(e){
+    if(recorder.state!=='inactive'){try{recorder.stop();}catch(_){}}
+    if(recordingStarted)await done.catch(()=>{});
+    $('videoStatus').textContent=(videoCancelRequested?'ساخت ویدئو متوقف شد: ':'ساخت ویدئو ناموفق بود: ')+(e.message||'خطای ناشناخته');
+    $('videoProgress').style.width='0%';
+  }finally{
+    images.forEach(x=>URL.revokeObjectURL(x.u));stream.getTracks().forEach(t=>t.stop());
+    activeRecorder=null;$('makeVideo').disabled=false;$('stopVideo').disabled=true;
+  }
+ }
+ $('stopVideo').onclick=()=>{videoCancelRequested=true;if(activeRecorder&&activeRecorder.state!=='inactive'){try{activeRecorder.stop();}catch(_){}}};
+ $('makeVideo').onclick=makeVideo;$('downloadVideo').onclick=()=>{if(!videoBlob)return;const a=document.createElement('a');a.href=videoUrl;a.download='farzad-ai-video.webm';a.click()};
+ $('saveApiConfig').onclick=()=>{const v=$('apiBase').value.trim();try{if(v&&!['http:','https:'].includes(new URL(v).protocol))throw Error('protocol');localStorage.setItem('farzad-ai-api-base',v);localStorage.setItem('farzad-ai-health-path',$('healthPath').value.trim()||'/.netlify/functions/health');$('apiStatus').textContent='آدرس سرور در همین مرورگر ذخیره شد؛ هیچ کلید API ذخیره نشده است.'}catch(_){$('apiStatus').textContent='آدرس سرور معتبر نیست.'}};try{$('apiBase').value=localStorage.getItem('farzad-ai-api-base')||'';$('healthPath').value=localStorage.getItem('farzad-ai-health-path')||'/.netlify/functions/health';if($('apiBase').value)$('apiStatus').textContent='آدرس سرور ذخیره‌شده آماده بررسی است.'}catch(_){}
+ $('testApi').onclick=async()=>{let base=$('apiBase').value.trim()||window.location.origin,path=$('healthPath').value.trim()||'/.netlify/functions/health';try{const u=new URL(path,base);$('apiStatus').textContent='در حال بررسی…';const r=await fetch(u,{method:'GET',headers:{Accept:'application/json'}});const d=await r.json().catch(()=>({}));$('apiStatus').textContent=!r.ok?`سرور پاسخ داد اما وضعیت HTTP ${r.status} است.`:(d.configured===false?'اتصال برقرار است؛ اما OPENAI_API_KEY در تنظیمات محرمانه Netlify تعریف نشده است.':d.generationEnabled===false?'تابع سرور آماده است؛ تولید تا فعال‌سازی احراز هویت و محدودیت مصرف غیرفعال نگه داشته شده است.':`اتصال برقرار است (HTTP ${r.status})؛ تابع سرور پاسخ می‌دهد.`)}catch(e){$('apiStatus').textContent='اتصال برقرار نشد؛ آدرس، اینترنت، HTTPS و تنظیمات CORS سرور را بررسی کنید.'}};
+ window.addEventListener('beforeunload',()=>{if(videoUrl)URL.revokeObjectURL(videoUrl)});
+})();
+
+</script></body></html>
