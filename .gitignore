@@ -1,0 +1,24 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-role*
+*service_role*
+*credentials*
+*secret*
+
+# Dependencies and generated files
+node_modules/
+.netlify/
+dist/
+build/
+coverage/
+*.log
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

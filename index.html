@@ -9,9 +9,56 @@
 /* Functional creative tools */
 .tools{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.tool-card{background:linear-gradient(160deg,#1b1b2b,#141420);border:1px solid var(--line);border-radius:20px;padding:20px}.tool-card h3{margin:0 0 14px;font-size:16px}.tool-card p,.hint{color:var(--muted);font-size:12px;line-height:1.9}.tool-card input,.tool-card textarea,.tool-card select{width:100%;background:#10101a;border:1px solid var(--line);border-radius:11px;color:white;padding:11px;font:inherit;margin:5px 0 12px}.tool-card textarea{min-height:76px}.tool-actions{display:flex;gap:8px;flex-wrap:wrap}.tool-actions button{flex:1;min-width:130px}.canvas-wrap{background:#10101a;border:1px dashed #49465e;border-radius:14px;padding:10px;text-align:center}.canvas-wrap canvas{max-width:100%;max-height:560px;border-radius:8px}.progress{height:8px;background:#302d42;border-radius:9px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--purple));transition:width .2s}.pill-note{padding:10px;border-radius:10px;background:#202033;color:#cfc8e8;font-size:12px;line-height:1.8;margin-top:10px}.tool-card button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:780px){.tools{grid-template-columns:1fr}}
 
+
+.auth-panel{margin:0 0 20px;background:linear-gradient(150deg,#1b1b2b,#141420);border:1px solid var(--line);border-radius:18px;padding:16px}.auth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.auth-panel input{width:100%;background:#10101a;border:1px solid var(--line);border-radius:10px;color:#fff;padding:11px;font:inherit}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.auth-actions button{flex:1;min-width:120px}.auth-status{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.9}.auth-account{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.auth-account strong{color:var(--gold)}@media(max-width:780px){.auth-grid{grid-template-columns:1fr 1fr}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">ف</div><div><h1>استودیو هوش مصنوعی فرزاد</h1><p>استودیوی خلاقیت تصویری و ویدئویی</p></div></div><div class="status">نسخه توسعه‌یافته · آماده اتصال امن به موتورهای هوش مصنوعی</div></header>
+<section class="auth-panel" aria-label="حساب کاربری و اعتبار">
+ <div class="auth-account"><strong id="authAccountLabel">ورود به حساب کاربری</strong><span id="authCredit" class="status">اعتبار: —</span></div>
+ <div class="auth-grid">
+  <div><label for="supabaseProjectUrl">آدرس پروژه Supabase</label><input id="supabaseProjectUrl" type="url" placeholder="https://project.supabase.co" autocomplete="url"></div>
+  <div><label for="supabaseAnonKey">کلید عمومی Anon</label><input id="supabaseAnonKey" type="text" placeholder="Supabase public anon key" autocomplete="off"></div>
+  <div><label for="authEmail">ایمیل</label><input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
+  <div><label for="authPassword">رمز عبور</label><input id="authPassword" type="password" placeholder="رمز عبور" autocomplete="current-password" minlength="8"></div>
+ </div>
+ <div class="auth-actions"><button class="secondary" id="saveSupabaseConfig" type="button">ذخیره تنظیمات حساب</button><button class="secondary" id="signUp" type="button">ثبت‌نام</button><button class="primary" id="signIn" type="button">ورود</button><button class="secondary" id="signOut" type="button">خروج</button><button class="secondary" id="refreshBalance" type="button">به‌روزرسانی اعتبار</button><button class="secondary" id="adminPanelToggle" type="button">پنل مدیریت</button></div>
+ <p class="auth-status" id="authStatus" role="status" aria-live="polite">برای اتصال حساب، آدرس Supabase و کلید عمومی پروژه را وارد کنید. کلید service-role یا کلید OpenAI را هرگز در این قسمت وارد نکنید.</p>
+</section>
+<section class="auth-panel" id="mediaLibraryPanel" aria-label="کتابخانه رسانه‌های من">
+ <div class="auth-account"><strong>کتابخانه رسانه‌های من</strong><span class="status">ویدئوهای ذخیره‌شده و خصوصی</span></div>
+ <p class="auth-status">فقط خروجی‌های ویدئویی ذخیره‌شده در حساب شما نمایش داده می‌شوند. پیوندهای پخش و دانلود موقت و مخصوص حساب واردشده هستند.</p>
+ <div class="auth-actions"><button class="secondary" id="refreshMediaLibrary" type="button">بارگذاری / تازه‌سازی</button><button class="secondary" id="mediaPrevPage" type="button" disabled>صفحه قبل</button><button class="secondary" id="mediaNextPage" type="button" disabled>صفحه بعد</button></div>
+ <p id="mediaLibraryStatus" class="auth-status" role="status" aria-live="polite">برای مشاهده آرشیو وارد حساب شوید.</p>
+ <div id="mediaLibraryItems" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px"></div>
+</section>
+<section class="auth-panel" id="adminPanel" aria-label="پنل مدیریت" style="display:none">
+ <div class="auth-account"><strong>پنل مدیریت کاربران</strong><span class="status">دسترسی مدیر در سرور بررسی می‌شود</span></div>
+ <div class="two">
+  <div><label for="adminSearch">جست‌وجو بر اساس ایمیل</label><input id="adminSearch" type="search" placeholder="ایمیل کاربر"></div>
+  <div class="auth-actions" style="align-items:end"><button class="secondary" id="adminSearchBtn" type="button">جست‌وجو / بارگذاری</button><button class="secondary" id="adminPanelClose" type="button">بستن پنل</button></div>
+ </div>
+ <p id="adminStatus" class="auth-status" role="status" aria-live="polite">برای استفاده، وارد حساب مدیر شوید. درخواست‌ها با مجوز سرور بررسی می‌شوند.</p>
+ <div style="overflow:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse;min-width:600px;font-size:12px"><thead><tr><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">ایمیل</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">نقش</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">اعتبار</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">شناسه کاربر</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">وضعیت حساب</th></tr></thead><tbody id="adminUsersBody"><tr><td colspan="5" style="padding:12px;color:var(--muted)">هنوز فهرست بارگذاری نشده است.</td></tr></tbody></table></div>
+ <h3 style="margin-top:20px">عملیات نیازمند بررسی</h3>
+ <div class="auth-actions"><button class="secondary" id="adminLoadReviewOperations" type="button">بارگذاری عملیات معلق</button></div>
+ <div id="adminReviewOperations" class="auth-status" aria-live="polite">برای مشاهده و تعیین تکلیف، دکمه بارگذاری را بزنید.</div>
+ <h3 style="margin-top:20px">سوابق حسابرسی تعیین تکلیف</h3>
+ <div class="auth-actions"><button class="secondary" id="adminLoadReconciliationAudit" type="button">بارگذاری سوابق تصمیم‌ها</button></div>
+ <div style="overflow:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse;min-width:850px;font-size:12px"><thead><tr><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">زمان</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">کاربر</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">مدیر</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">نتیجه</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">اعتبار</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">دلیل</th></tr></thead><tbody id="adminReconciliationAuditBody"><tr><td colspan="6" style="padding:12px;color:var(--muted)">سوابق هنوز بارگذاری نشده است.</td></tr></tbody></table></div>
+ <h3 style="margin-top:20px">گزارش مصرف و تراکنش‌ها</h3>
+ <div class="auth-actions"><button class="secondary" id="adminLoadSummary" type="button">بارگذاری آمار مصرف</button><button class="secondary" id="adminLoadTransactions" type="button">بارگذاری تراکنش‌ها</button></div>
+ <div id="adminSummary" class="auth-status" role="status" aria-live="polite">آمار هنوز بارگذاری نشده است.</div>
+ <div style="overflow:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse;min-width:650px;font-size:12px"><thead><tr><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">ایمیل</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">مقدار</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">دلیل</th><th style="padding:9px;text-align:right;border-bottom:1px solid var(--line)">زمان</th></tr></thead><tbody id="adminTransactionsBody"><tr><td colspan="4" style="padding:12px;color:var(--muted)">هنوز تراکنشی بارگذاری نشده است.</td></tr></tbody></table></div>
+ <h3 style="margin-top:20px">شارژ اعتبار</h3>
+ <div class="auth-grid">
+  <div><label for="grantUserId">شناسه کاربر مقصد</label><input id="grantUserId" placeholder="UUID کاربر" autocomplete="off"></div>
+  <div><label for="grantAmount">مقدار اعتبار</label><input id="grantAmount" type="number" min="1" max="1000000" step="1" value="100"></div>
+  <div style="grid-column:span 2"><label for="grantReason">دلیل شارژ</label><input id="grantReason" maxlength="200" placeholder="مثلاً اعتبار هدیه خوش‌آمدگویی"></div>
+ </div>
+ <div class="auth-actions"><button class="primary" id="grantCreditsBtn" type="button">ثبت شارژ اعتبار</button></div>
+</section>
+
 <section class="hero"><h2>ایده‌ات را به <span>تصویر و فیلم</span> تبدیل کن</h2><p>برای ساخت تصویر، پوستر یا ویدئو توضیحت را بنویس، سبک دلخواهت را انتخاب کن و پروژه‌ات را آماده کن. این نسخه، محیط اولیه استودیو و گردش کار را فراهم می‌کند.</p></section>
 <nav class="tabs" aria-label="نوع پروژه"><button class="tab active" data-mode="image" aria-pressed="true">✦ تولید عکس</button><button class="tab" data-mode="poster" aria-pressed="false">▣ طراحی پوستر</button><button class="tab" data-mode="video" aria-pressed="false">▶ ساخت فیلم</button><button class="tab" data-mode="animate" aria-pressed="false">▧ تبدیل عکس به فیلم</button></nav>
 <section class="layout"><div class="card"><h3 id="formTitle">مشخصات تصویر</h3><div class="field"><label for="prompt">توضیح چیزی که می‌خواهی بسازی</label><textarea id="prompt" maxlength="20000" placeholder="مثلاً: یک تصویر تبلیغاتی سینمایی، نور طلایی، جزئیات واقع‌گرایانه..."></textarea></div>
@@ -75,7 +122,53 @@
 (() => {
   'use strict';
 
-  const $ = (id) => document.getElementById(id);
+  const AUTH_CONFIG_KEY = 'farzad-ai-supabase-config-v1';
+  const AUTH_SESSION_KEY = 'farzad-ai-supabase-session-v1';
+  const readAuthConfig = () => { try { return JSON.parse(localStorage.getItem(AUTH_CONFIG_KEY) || '{}'); } catch { return {}; } };
+  const readAuthSession = () => { try { return JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch { return null; } };
+  const saveAuthSession = (session) => { if(session && session.access_token) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session)); else sessionStorage.removeItem(AUTH_SESSION_KEY); };
+  const authMessage = (text) => { const node=$('authStatus'); if(node) node.textContent=text; };
+  const authConfig = readAuthConfig();
+  if($('supabaseProjectUrl')) $('supabaseProjectUrl').value=authConfig.url||'';
+  if($('supabaseAnonKey')) $('supabaseAnonKey').value=authConfig.anonKey||'';
+  const supabaseConfig = () => { const url=$('supabaseProjectUrl').value.trim().replace(/\/+$/,''); const anonKey=$('supabaseAnonKey').value.trim(); try { if(!url || !anonKey || new URL(url).protocol!=='https:') return null; return {url,anonKey}; } catch { return null; } };
+  async function supabaseAuthFetch(path, body) { const cfg=supabaseConfig(); if(!cfg) throw new Error('ابتدا آدرس Supabase و کلید عمومی را ذخیره کنید.'); const response=await fetch(cfg.url+path,{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}); const data=await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.msg||data.message||data.error_description||data.error||'درخواست حساب ناموفق بود.'); return data; }
+  async function getValidAuthSession() { let session=readAuthSession(); if(!session?.access_token) return null; const expiresAt=Number(session.expires_at||0); if(expiresAt && expiresAt*1000>Date.now()+60000) return session; if(!session.refresh_token) { saveAuthSession(null); return null; } try { const refreshed=await supabaseAuthFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}); session={...refreshed,user:refreshed.user||session.user,expires_at:Math.floor(Date.now()/1000)+Number(refreshed.expires_in||3600)}; saveAuthSession(session); return session; } catch { saveAuthSession(null); return null; } }
+  async function updateAccountUI() { const session=readAuthSession(); $('authAccountLabel').textContent=session?.user?.email||'ورود به حساب کاربری'; $('authCredit').textContent='اعتبار: —'; if(!session?.access_token) { clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.'); return; } const valid=await getValidAuthSession(); if(!valid) { $('authAccountLabel').textContent='نشست منقضی شده'; authMessage('نشست منقضی شده است؛ دوباره وارد شوید.'); clearMediaLibrary('نشست معتبر نیست؛ دوباره وارد شوید.'); return; } $('authAccountLabel').textContent=valid.user?.email||'حساب واردشده'; try { const base=($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,''); const r=await fetch(base+'/.netlify/functions/account-balance',{headers:{Authorization:'Bearer '+valid.access_token,Accept:'application/json'}}); const d=await r.json().catch(()=>({})); if(r.ok) $('authCredit').textContent='اعتبار: '+Number(d.balance).toLocaleString('fa-IR'); else authMessage(d.error||'دریافت اعتبار ناموفق بود.'); } catch { authMessage('ارتباط برای دریافت موجودی برقرار نشد.'); } await loadMediaLibrary(0); }
+  $('saveSupabaseConfig').onclick=()=>{const cfg=supabaseConfig(); if(!cfg){authMessage('آدرس HTTPS و کلید عمومی Supabase معتبر وارد کنید.');return;} localStorage.setItem(AUTH_CONFIG_KEY,JSON.stringify(cfg)); authMessage('تنظیمات عمومی Supabase در این مرورگر ذخیره شد.');};
+  $('signUp').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||password.length<8) throw new Error('ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/signup',{email,password}); if(data.session){saveAuthSession({...data.session,user:data.user||data.session.user,expires_at:Math.floor(Date.now()/1000)+Number(data.session.expires_in||3600)}); await updateAccountUI(); authMessage('ثبت‌نام و ورود انجام شد.');} else authMessage('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کنید و سپس وارد شوید.'); }catch(e){authMessage(e.message||'ثبت‌نام ناموفق بود.');}};
+  $('signIn').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||!password) throw new Error('ایمیل و رمز عبور را وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/token?grant_type=password',{email,password}); saveAuthSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)}); await updateAccountUI(); authMessage('ورود موفق بود.');}catch(e){authMessage(e.message||'ورود ناموفق بود.');}};
+  $('signOut').onclick=async()=>{try{const session=readAuthSession(),cfg=supabaseConfig(); if(session?.access_token&&cfg) await fetch(cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+session.access_token}}).catch(()=>{});}finally{saveAuthSession(null);updateAccountUI();authMessage('از حساب خارج شدید.');}};
+  $('refreshBalance').onclick=()=>updateAccountUI();
+  const adminPanel=$('adminPanel');
+  const adminStatus=(msg)=>{const n=$('adminStatus');if(n)n.textContent=msg;};
+  const adminBase=()=>($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,'');
+  const adminFetch=async(path,opts={})=>{const session=await getValidAuthSession();if(!session?.access_token)throw new Error('برای مدیریت، ابتدا وارد حساب مدیر شوید.');const response=await fetch(adminBase()+'/.netlify/functions/'+path,{...opts,headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json',...(opts.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'درخواست مدیریت ناموفق بود.');return data;};
+  let mediaOffset=0;
+  function clearMediaLibrary(message){const status=$('mediaLibraryStatus');if(status)status.textContent=message;const items=$('mediaLibraryItems');if(items)items.replaceChildren();$('mediaPrevPage').disabled=true;$('mediaNextPage').disabled=true;}
+  function renderMediaLibrary(data){const root=$('mediaLibraryItems');root.replaceChildren();const items=Array.isArray(data.items)?data.items:[];if(!items.length){$('mediaLibraryStatus').textContent='در این صفحه ویدئوی ذخیره‌شده‌ای پیدا نشد.';}else{$('mediaLibraryStatus').textContent=`${items.length.toLocaleString('fa-IR')} ویدئو در این صفحه · پیوندها تا یک ساعت معتبرند.`;}
+    for(const item of items){const card=document.createElement('article');card.style.cssText='background:#11111d;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0';const heading=document.createElement('strong');heading.textContent=item.operationType==='image_to_video_generation'?'تبدیل عکس به ویدئو':'تولید ویدئو';heading.style.display='block';heading.style.marginBottom='8px';card.appendChild(heading);const date=document.createElement('p');date.className='auth-status';date.textContent=item.createdAt?new Date(item.createdAt).toLocaleString('fa-IR'):'تاریخ نامشخص';card.appendChild(date);if(item.videoUrl){const video=document.createElement('video');video.controls=true;video.preload='none';video.playsInline=true;video.src=item.videoUrl;video.style.cssText='width:100%;max-height:300px;border-radius:9px;background:#000';card.appendChild(video);const link=document.createElement('a');link.href=item.videoUrl;link.download='farzad-ai-video.mp4';link.target='_blank';link.rel='noopener noreferrer';link.textContent='پخش / دریافت ویدئو';link.style.cssText='display:inline-block;color:var(--gold);margin-top:9px;font-size:13px';card.appendChild(link);}else{const unavailable=document.createElement('p');unavailable.className='auth-status';unavailable.textContent='لینک این فایل فعلاً در دسترس نیست؛ بعداً دوباره تازه‌سازی کنید.';card.appendChild(unavailable);}root.appendChild(card);}
+    $('mediaPrevPage').disabled=mediaOffset<=0;$('mediaNextPage').disabled=!data.hasMore;
+  }
+  async function loadMediaLibrary(offset=mediaOffset){const session=await getValidAuthSession();if(!session?.access_token){clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.');return;}mediaOffset=offset;$('mediaLibraryStatus').textContent='در حال دریافت ویدئوهای ذخیره‌شده…';$('refreshMediaLibrary').disabled=true;try{const response=await fetch(adminBase()+'/.netlify/functions/user-media-library?limit=12&offset='+mediaOffset,{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'دریافت کتابخانه رسانه ناموفق بود.');renderMediaLibrary(data);}catch(error){$('mediaLibraryStatus').textContent=error.message||'کتابخانه رسانه در دسترس نیست.';$('mediaLibraryItems').replaceChildren();}finally{$('refreshMediaLibrary').disabled=false;}}
+  $('refreshMediaLibrary').onclick=()=>loadMediaLibrary(mediaOffset);
+  $('mediaPrevPage').onclick=()=>loadMediaLibrary(Math.max(0,mediaOffset-12));
+  $('mediaNextPage').onclick=()=>loadMediaLibrary(mediaOffset+12);
+  const renderAdminUsers=(users)=>{const body=$('adminUsersBody');if(!Array.isArray(users)||!users.length){body.innerHTML='<tr><td colspan="5" style="padding:12px;color:var(--muted)">کاربری پیدا نشد.</td></tr>';return;}body.innerHTML='';for(const user of users){const tr=document.createElement('tr');for(const value of [user.email||'—',user.role||'user',Number(user.balance||0).toLocaleString('fa-IR'),user.user_id||'—']){const td=document.createElement('td');td.style.cssText='padding:9px;border-bottom:1px solid var(--line);text-align:right;word-break:break-word';td.textContent=String(value);tr.appendChild(td);}const statusCell=document.createElement('td');statusCell.style.cssText='padding:9px;border-bottom:1px solid var(--line);text-align:right';const status=user.account_status==='suspended'?'suspended':'active';const statusText=document.createElement('span');statusText.textContent=status==='suspended'?'مسدود':'فعال';statusCell.appendChild(statusText);if(user.role==='user'){const action=document.createElement('button');action.type='button';action.className='secondary';action.style.cssText='margin-right:8px;padding:5px 8px;font-size:11px';action.textContent=status==='suspended'?'فعال‌سازی':'مسدودسازی';action.addEventListener('click',async(event)=>{event.stopPropagation();const next=status==='suspended'?'active':'suspended';const reason=prompt(next==='suspended'?'دلیل مسدودسازی را وارد کنید:':'دلیل فعال‌سازی را وارد کنید:');if(reason===null)return;if(reason.trim().length<3){adminStatus('دلیل باید حداقل ۳ کاراکتر باشد.');return;}action.disabled=true;try{const result=await adminFetch('admin-set-user-status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({targetUserId:user.user_id,status:next,reason:reason.trim()})});adminStatus(result.message||'وضعیت حساب تغییر کرد.');await loadAdminUsers();}catch(e){adminStatus(e.message||'تغییر وضعیت حساب ناموفق بود.');}finally{action.disabled=false;}});statusCell.appendChild(action);}tr.appendChild(statusCell);tr.addEventListener('click',()=>{$('grantUserId').value=user.user_id||'';});body.appendChild(tr);}};
+  async function loadAdminUsers(){try{adminStatus('در حال دریافت فهرست کاربران…');const search=$('adminSearch').value.trim();const data=await adminFetch('admin-users?limit=50&offset=0'+(search?'&search='+encodeURIComponent(search):''));renderAdminUsers(data.users);adminStatus('فهرست دریافت شد. برای انتخاب کاربر روی ردیف او بزنید.');}catch(e){adminStatus(e.message||'دریافت کاربران ناموفق بود.');$('adminUsersBody').innerHTML='<tr><td colspan="5" style="padding:12px;color:var(--muted)">فهرست در دسترس نیست.</td></tr>';}}
+  $('adminPanelToggle').onclick=()=>{adminPanel.style.display='block';loadAdminUsers();};
+  $('adminPanelClose').onclick=()=>{adminPanel.style.display='none';};
+  $('adminSearchBtn').onclick=loadAdminUsers;
+  const adminSummaryEl=$('adminSummary');
+  $('adminLoadSummary').onclick=async()=>{try{adminSummaryEl.textContent='در حال دریافت آمار…';const d=await adminFetch('admin-usage-summary');const x=d.summary||{};adminSummaryEl.textContent='کاربران: '+Number(x.user_count||0).toLocaleString('fa-IR')+' | اعتبار صادرشده: '+Number(x.credits_issued||0).toLocaleString('fa-IR')+' | اعتبار مصرف‌شده: '+Number(x.credits_consumed||0).toLocaleString('fa-IR')+' | عملیات: '+Number(x.operation_count||0).toLocaleString('fa-IR')+' | موفق: '+Number(x.completed_count||0).toLocaleString('fa-IR')+' | ناموفق: '+Number(x.failed_count||0).toLocaleString('fa-IR')+' | در انتظار: '+Number(x.reserved_count||0).toLocaleString('fa-IR')+' | نیازمند بررسی: '+Number(x.review_required_count||0).toLocaleString('fa-IR')+' | هزینه دلاری ثبت‌شده: '+(x.provider_cost_usd==null?'ثبت نشده':Number(x.provider_cost_usd).toLocaleString('en-US',{style:'currency',currency:'USD'}));}catch(e){adminSummaryEl.textContent=e.message||'گزارش مصرف در دسترس نیست.';}};
+  const reviewOperationsEl=$('adminReviewOperations');
+  async function loadReviewOperations(){reviewOperationsEl.textContent='در حال دریافت عملیات نیازمند بررسی…';try{const data=await adminFetch('admin-review-operations?limit=50&offset=0');const rows=Array.isArray(data.operations)?data.operations:[];reviewOperationsEl.replaceChildren();if(!rows.length){reviewOperationsEl.textContent='هیچ عملیات نیازمند بررسی وجود ندارد.';return;}for(const op of rows){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#141420';const details=document.createElement('div');details.style.cssText='line-height:2;word-break:break-word';const date=op.created_at?new Date(op.created_at).toLocaleString('fa-IR'):'—';details.textContent='کاربر: '+(op.email||op.user_id||'—')+' | نوع: '+(op.operation_type||'—')+' | اعتبار رزروشده: '+Number(op.credits_reserved||0).toLocaleString('fa-IR')+' | سرویس‌دهنده: '+(op.provider||'—')+' | خطا: '+(op.error_code||'—')+' | زمان: '+date+' | شناسه عملیات: '+(op.id||'—');const reason=document.createElement('input');reason.type='text';reason.maxLength=500;reason.placeholder='دلیل بررسی مدیر (حداقل ۳ کاراکتر)';reason.style.cssText='width:100%;margin:10px 0;padding:10px;border-radius:9px;border:1px solid var(--line);background:#10101a;color:white;font:inherit';const actions=document.createElement('div');actions.className='auth-actions';const complete=document.createElement('button');complete.type='button';complete.className='secondary';complete.textContent='تأیید تکمیل عملیات';const refund=document.createElement('button');refund.type='button';refund.className='secondary';refund.textContent='بازپرداخت پس از تأیید شکست';const resolve=async(resolution,button)=>{const why=reason.value.trim();if(why.length<3){adminStatus('برای ثبت تصمیم، دلیل حداقل ۳ کاراکتری وارد کنید.');reason.focus();return;}const refundAction=resolution==='refund_verified_failure';if(!confirm(refundAction?'فقط در صورت اطمینان از شکست درخواست در سرویس‌دهنده، اعتبار کاربر بازگردانده شود؟':'عملیات به‌عنوان تکمیل‌شده ثبت شود؟'))return;complete.disabled=true;refund.disabled=true;try{const result=await adminFetch('admin-resolve-operation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationId:op.id,resolution,reason:why})});adminStatus(result.message||'تعیین تکلیف ثبت شد.');await loadReviewOperations();const sumBtn=$('adminLoadSummary');if(sumBtn)sumBtn.click();await loadAdminUsers();}catch(e){adminStatus(e.message||'تعیین تکلیف انجام نشد.');complete.disabled=false;refund.disabled=false;}};complete.addEventListener('click',()=>resolve('confirm_completed',complete));refund.addEventListener('click',()=>resolve('refund_verified_failure',refund));actions.append(complete,refund);card.append(details,reason,actions);reviewOperationsEl.appendChild(card);}}catch(e){reviewOperationsEl.textContent=e.message||'دریافت عملیات نیازمند بررسی ناموفق بود.';}}
+  $('adminLoadReviewOperations').onclick=loadReviewOperations;
+  $('adminLoadReconciliationAudit').onclick=async()=>{const body=$('adminReconciliationAuditBody');body.innerHTML='<tr><td colspan="6" style="padding:12px;color:var(--muted)">در حال دریافت سوابق…</td></tr>';try{const data=await adminFetch('admin-reconciliation-audit?limit=50&offset=0');const rows=Array.isArray(data.audit)?data.audit:[];body.replaceChildren();if(!rows.length){body.innerHTML='<tr><td colspan="6" style="padding:12px;color:var(--muted)">هنوز تصمیمی ثبت نشده است.</td></tr>';return;}for(const item of rows){const tr=document.createElement('tr');const status=item.new_status==='refunded'?'بازپرداخت شده':'تکمیل‌شده';const values=[item.created_at?new Date(item.created_at).toLocaleString('fa-IR'):'—',item.user_email||'—',item.admin_email||'—',status,Number(item.credits_reserved||0).toLocaleString('fa-IR'),item.reason||'—'];for(const value of values){const td=document.createElement('td');td.style.cssText='padding:9px;border-bottom:1px solid var(--line);text-align:right;word-break:break-word;line-height:1.8';td.textContent=String(value);tr.appendChild(td);}body.appendChild(tr);}}catch(e){body.innerHTML='<tr><td colspan="6" style="padding:12px;color:var(--muted)">سوابق در دسترس نیست.</td></tr>';adminStatus(e.message||'دریافت سوابق حسابرسی ناموفق بود.');}};
+  $('adminLoadTransactions').onclick=async()=>{const body=$('adminTransactionsBody');body.innerHTML='<tr><td colspan="4" style="padding:12px;color:var(--muted)">در حال دریافت…</td></tr>';try{const d=await adminFetch('admin-transactions?limit=50&offset=0');const rows=Array.isArray(d.transactions)?d.transactions:[];body.innerHTML='';if(!rows.length){body.innerHTML='<tr><td colspan="4" style="padding:12px;color:var(--muted)">تراکنشی یافت نشد.</td></tr>';return;}for(const tx of rows){const tr=document.createElement('tr');const date=tx.created_at?new Date(tx.created_at).toLocaleString('fa-IR'):'—';for(const value of [tx.email||tx.user_id||'—',Number(tx.delta||0).toLocaleString('fa-IR'),tx.reason||'—',date]){const td=document.createElement('td');td.style.cssText='padding:9px;border-bottom:1px solid var(--line);text-align:right;word-break:break-word';td.textContent=String(value);tr.appendChild(td);}body.appendChild(tr);}}catch(e){body.innerHTML='<tr><td colspan="4" style="padding:12px;color:var(--muted)">گزارش در دسترس نیست.</td></tr>';adminStatus(e.message||'تراکنش‌ها دریافت نشد.');}};
+  $('adminSearch').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminUsers();});
+  $('grantCreditsBtn').onclick=async()=>{const btn=$('grantCreditsBtn'),targetUserId=$('grantUserId').value.trim(),credits=Number($('grantAmount').value),reason=$('grantReason').value.trim();if(!targetUserId||!Number.isSafeInteger(credits)||credits<1||credits>1000000||reason.length<3){adminStatus('شناسه کاربر، اعتبار صحیح و دلیل حداقل ۳ کاراکتری وارد کنید.');return;}btn.disabled=true;try{const data=await adminFetch('admin-grant-credits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({targetUserId,credits,reason,operationKey:crypto.randomUUID()})});adminStatus(data.message||'شارژ ثبت شد.');await loadAdminUsers();await updateAccountUI();}catch(e){adminStatus(e.message||'شارژ اعتبار ناموفق بود.');}finally{btn.disabled=false;}};
+  updateAccountUI();
   const tabs = [...document.querySelectorAll('.tab')];
   const fields = {
     prompt: $('prompt'), posterText: $('posterText'), style: $('style'),
@@ -477,10 +570,12 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 55000);
     try {
+      const session = await getValidAuthSession();
+      if (!session?.access_token) throw new Error('برای تولید تصویر ابتدا وارد حساب کاربری شوید.');
       const response = await fetch(base + '/.netlify/functions/generate-image', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ prompt: promptText, ratio: fields.ratio.value, style: fields.style.value }),
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+        body: JSON.stringify({ prompt: promptText, ratio: fields.ratio.value, style: fields.style.value, operationKey: crypto.randomUUID() }),
         signal: controller.signal
       });
       const payload = await response.json().catch(() => ({}));
@@ -498,6 +593,7 @@
       $('preview').replaceChildren(image);
       setResult('تصویر با موتور هوش مصنوعی تولید شد · مدل: ' + (payload.model || 'OpenAI'));
       setNotice('تولید تصویر با موفقیت انجام شد.');
+      updateAccountUI();
     } catch (error) {
       if (error && error.name === 'AbortError') throw new Error('زمان انتظار تولید تصویر تمام شد؛ دوباره تلاش کنید.');
       throw error;
@@ -506,10 +602,138 @@
     }
   }
 
+  async function requestRealVideo(promptText) {
+    const base = ( $('apiBase').value.trim() || window.location.origin).replace(/\/+$/, '');
+    const session = await getValidAuthSession();
+    if (!session?.access_token) throw new Error('برای تولید ویدئو ابتدا وارد حساب کاربری شوید.');
+    const digits = String($('duration').value).replace(/[۰-۹٠-٩]/g, ch => '۰۱۲۳۴۵۶۷۸۹'.indexOf(ch) >= 0 ? String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)) : String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
+    const duration = Number((digits.match(/[0-9]+/) || [])[0] || 0);
+    if (duration < 2 || duration > 15) throw new Error('تولید مولد فعلاً فقط ویدئوهای ۲ تا ۱۵ ثانیه‌ای می‌سازد. برای ۲۰ یا ۳۰ ثانیه از کارگاه ویدئوی اسلایدی استفاده کنید.');
+    const operationKey = crypto.randomUUID();
+    const response = await fetch(base + '/.netlify/functions/generate-video', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify({ prompt: promptText + '\n\nVisual style: ' + fields.style.value, duration, ratio: '9:16', operationKey })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok && response.status !== 202) throw new Error(payload.error || ('خطای سرور ویدئو: HTTP ' + response.status));
+    if (payload.reviewRequired) throw new Error(payload.error || 'این عملیات نیازمند بررسی مدیر است. شناسه: ' + operationKey);
+    setNotice('درخواست در صف موتور ویدئو ثبت شد؛ در حال پیگیری نتیجه…');
+    const startedAt = Date.now();
+    while (Date.now() - startedAt < 6 * 60 * 1000) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const statusResponse = await fetch(base + '/.netlify/functions/video-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+        body: JSON.stringify({ operationKey })
+      });
+      const status = await statusResponse.json().catch(() => ({}));
+      if (!statusResponse.ok) throw new Error(status.error || 'دریافت وضعیت تولید ویدئو ناموفق بود.');
+      if (status.status === 'completed' && typeof status.videoUrl === 'string') {
+        const video = document.createElement('video');
+        video.controls = true; video.playsInline = true; video.preload = 'metadata'; video.src = status.videoUrl;
+        video.style.cssText = 'width:100%;height:auto;max-height:560px;border-radius:14px;background:#08080d';
+        $('preview').replaceChildren(video);
+        setResult('ویدئوی هوش مصنوعی آماده شد · موتور MiniMax H3 Max · ' + duration + ' ثانیه');
+        setNotice('تولید ویدئو با موفقیت انجام شد.');
+        updateAccountUI();
+        return;
+      }
+      if (status.status === 'refunded' || status.status === 'failed' || status.status === 'review_required') {
+        throw new Error(status.error || 'وضعیت تولید ویدئو نیازمند پیگیری است.');
+      }
+      setNotice('موتور در حال ساخت ویدئو است… وضعیت: ' + (status.queueStatus || 'در صف / در حال پردازش'));
+    }
+    throw new Error('تولید هنوز در حال انجام است. برای جلوگیری از ارسال تکراری، درخواست جدید نسازید؛ چند دقیقه بعد دوباره وضعیت را بررسی کنید. شناسه عملیات: ' + operationKey);
+  }
+
+  async function requestRealImageToVideo(promptText) {
+    const base = ($('apiBase').value.trim() || window.location.origin).replace(/\/+$/, '');
+    const session = await getValidAuthSession();
+    if (!session?.access_token) throw new Error('برای تبدیل عکس به ویدئو ابتدا وارد حساب کاربری شوید.');
+    if (!selectedFile) throw new Error('ابتدا تصویر مرجع را انتخاب کنید.');
+    const digits = String($('duration').value).replace(/[۰-۹٠-٩]/g, ch => '۰۱۲۳۴۵۶۷۸۹'.indexOf(ch) >= 0 ? String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)) : String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
+    const duration = Number((digits.match(/[0-9]+/) || [])[0] || 0);
+    if (duration < 2 || duration > 15) throw new Error('تبدیل عکس به ویدئو فعلاً فقط مدت ۲ تا ۱۵ ثانیه را پشتیبانی می‌کند.');
+    const operationKey = crypto.randomUUID();
+    const prepare = await fetch(base + '/.netlify/functions/prepare-video-image-upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify({ operationKey, fileName: selectedFile.name, mimeType: selectedFile.type, fileSize: selectedFile.size })
+    });
+    const upload = await prepare.json().catch(() => ({}));
+    if (!prepare.ok) throw new Error(upload.error || 'آماده‌سازی بارگذاری امن تصویر ناموفق بود.');
+    const cfg = supabaseConfig();
+    if (!cfg?.anonKey) throw new Error('کلید عمومی Supabase در تنظیمات این مرورگر موجود نیست.');
+    setNotice('در حال بارگذاری امن تصویر مرجع…');
+    const put = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': selectedFile.type, 'x-upsert': 'false', apikey: cfg.anonKey }, body: selectedFile });
+    if (!put.ok) throw new Error('بارگذاری تصویر در فضای امن ناموفق بود؛ کد HTTP ' + put.status);
+    setNotice('تصویر امن بارگذاری شد؛ در حال ثبت درخواست و رزرو اعتبار…');
+    const response = await fetch(base + '/.netlify/functions/generate-image-to-video', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify({ prompt: promptText + '\n\nVisual style: ' + fields.style.value, duration, resolution: '768P', operationKey, objectPath: upload.objectPath })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok && response.status !== 202) throw new Error(payload.error || ('خطای سرور تبدیل عکس به ویدئو: HTTP ' + response.status));
+    if (payload.reviewRequired) throw new Error(payload.error || 'این عملیات نیازمند بررسی مدیر است. شناسه: ' + operationKey);
+    setNotice('درخواست تبدیل عکس به ویدئو در صف ثبت شد؛ در حال پیگیری نتیجه…');
+    const startedAt = Date.now();
+    while (Date.now() - startedAt < 6 * 60 * 1000) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const statusResponse = await fetch(base + '/.netlify/functions/video-status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+        body: JSON.stringify({ operationKey })
+      });
+      const status = await statusResponse.json().catch(() => ({}));
+      if (!statusResponse.ok) throw new Error(status.error || 'دریافت وضعیت تبدیل ناموفق بود.');
+      if (status.status === 'completed' && typeof status.videoUrl === 'string') {
+        const video = document.createElement('video'); video.controls = true; video.playsInline = true; video.preload = 'metadata'; video.src = status.videoUrl;
+        video.style.cssText = 'width:100%;height:auto;max-height:560px;border-radius:14px;background:#08080d';
+        $('preview').replaceChildren(video);
+        setResult('ویدئو از تصویر مرجع ساخته شد · موتور MiniMax H3 Max · ' + duration + ' ثانیه');
+        setNotice('تبدیل عکس به ویدئو با موفقیت انجام شد.'); updateAccountUI(); return;
+      }
+      if (status.status === 'refunded' || status.status === 'failed' || status.status === 'review_required') throw new Error(status.error || 'وضعیت تبدیل عکس به ویدئو نیازمند پیگیری است.');
+      setNotice('موتور در حال متحرک‌سازی تصویر است… وضعیت: ' + (status.queueStatus || 'در صف / در حال پردازش'));
+    }
+    throw new Error('تولید هنوز در حال انجام است. برای جلوگیری از ارسال تکراری، درخواست جدید نسازید؛ بعداً وضعیت را دوباره بررسی کنید. شناسه عملیات: ' + operationKey);
+  }
+
   $('generate').addEventListener('click', async () => {
     if (busy) return;
     const prompt = fields.prompt.value.trim();
     if (!prompt) { setNotice('لطفاً ابتدا توضیح پروژه را بنویسید.'); fields.prompt.focus(); return; }
+    if (mode === 'video') {
+      busy = true;
+      $('generate').disabled = true;
+      $('saveProject').disabled = true;
+      $('restoreProject').disabled = true;
+      setNotice('در حال ثبت امن درخواست تولید ویدئو…');
+      try { await requestRealVideo(prompt); }
+      catch (error) { setNotice('تولید ویدئو: ' + (error?.message || 'خطای نامشخص')); }
+      finally {
+        busy = false;
+        $('generate').disabled = false;
+        $('saveProject').disabled = false;
+        $('restoreProject').disabled = false;
+      }
+      return;
+    }
+    if (mode === 'animate') {
+      busy = true;
+      $('generate').disabled = true;
+      $('saveProject').disabled = true;
+      $('restoreProject').disabled = true;
+      setNotice('در حال آماده‌سازی امن تصویر و اتصال به موتور تبدیل عکس به ویدئو…');
+      try { await requestRealImageToVideo(prompt); }
+      catch (error) { setNotice('تبدیل عکس به ویدئو: ' + (error?.message || 'خطای نامشخص')); }
+      finally {
+        busy = false;
+        $('generate').disabled = false;
+        $('saveProject').disabled = false;
+        $('restoreProject').disabled = false;
+      }
+      return;
+    }
     if (mode === 'image') {
       busy = true;
       $('generate').disabled = true;
