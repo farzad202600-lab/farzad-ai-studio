@@ -997,7 +997,7 @@
 })();
 
 </script>
-<!-- ذخیره تنظیمات با پیام قابل مشاهده و مستقل از اسکریپت اصلی -->
+<!-- ذخیره تنظیمات Supabase با اعتبارسنجی روشن و ذخیره یکپارچه -->
 <script>
 (function () {
   var button = document.getElementById('saveSupabaseConfig');
@@ -1009,7 +1009,7 @@
     toast.id = 'saveConfigNotice';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'assertive');
-    toast.style.cssText = 'display:none;margin:12px 0 0;padding:13px 15px;border:1px solid #68d5ad;border-radius:12px;background:#123328;color:#d9ffef;font: bold 14px/1.9 Tahoma,Arial,sans-serif;white-space:normal';
+    toast.style.cssText = 'display:none;margin:12px 0 0;padding:13px 15px;border:1px solid #68d5ad;border-radius:12px;background:#123328;color:#d9ffef;font:bold 14px/1.9 Tahoma,Arial,sans-serif;white-space:normal';
     if (status && status.parentNode) status.parentNode.insertBefore(toast, status.nextSibling);
     else button.parentNode.insertAdjacentElement('afterend', toast);
   }
@@ -1026,35 +1026,41 @@
     event.stopImmediatePropagation();
     var urlField = document.getElementById('supabaseProjectUrl');
     var keyField = document.getElementById('supabaseAnonKey');
-    var url = urlField ? urlField.value.trim().replace(/\/+$/, '') : '';
-    var anonKey = keyField ? keyField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, '').trim() : '';
+    var url = urlField ? urlField.value.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '').trim().replace(/\\/+$/, '') : '';
+    var anonKey = keyField ? keyField.value.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '').replace(/\\s+/g, '').trim() : '';
     button.disabled = true;
     var oldText = button.textContent;
     button.textContent = 'در حال بررسی و ذخیره…';
     try {
-      var parsed = new URL(url);
-      if (parsed.protocol !== 'https:' || !parsed.hostname || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname)) {
-        throw new Error('آدرس پروژه باید به شکل https://شناسه.supabase.co باشد.');
+      // Restore this project's known URL if the field is empty; never overwrite a non-empty user value.
+      if (!url) {
+        url = 'https://wrpawynzgophsanbvkvh.supabase.co';
+        if (urlField) urlField.value = url;
       }
-      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
-        throw new Error('کلید عمومی Supabase معتبر نیست؛ کلید Publishable یا anon را وارد کنید.');
+      var parsed;
+      try { parsed = new URL(url); }
+      catch (_) { throw new Error('آدرس Supabase قابل شناسایی نیست. آدرس کامل پروژه را وارد کنید.'); }
+      if (parsed.protocol !== 'https:' || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(parsed.hostname) || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+        throw new Error('آدرس پروژه باید فقط به شکل https://شناسه.supabase.co باشد.');
       }
-      var config = { url: url, anonKey: anonKey };
+      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
+        throw new Error('کلید عمومی Supabase خالی یا نامعتبر است. کلید Publishable یا anon را وارد کنید.');
+      }
+      var config = { url: parsed.origin, anonKey: anonKey };
       var value = JSON.stringify(config);
-      var stored = false;
+      var localSaved = false;
+      var cookieSaved = false;
       try {
         localStorage.setItem('farzad-ai-supabase-config-v1', value);
-        stored = localStorage.getItem('farzad-ai-supabase-config-v1') === value;
+        localSaved = localStorage.getItem('farzad-ai-supabase-config-v1') === value;
       } catch (_) {}
-      if (!stored) {
-        try {
-          document.cookie = 'farzad-ai-supabase-config-v1=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
-          var item = document.cookie.split('; ').find(function (part) { return part.indexOf('farzad-ai-supabase-config-v1=') === 0; });
-          stored = !!item && decodeURIComponent(item.substring(item.indexOf('=') + 1)) === value;
-        } catch (_) {}
-      }
-      if (!stored) throw new Error('مرورگر اجازه ذخیره‌سازی نمی‌دهد. سایت را مستقیماً در Chrome باز کنید.');
-      show('✓ تنظیمات Supabase با موفقیت ذخیره و بررسی شد. برای ادامه، صفحه را تازه‌سازی کنید.', true);
+      try {
+        document.cookie = 'farzad-ai-supabase-config-v1=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+        var item = document.cookie.split('; ').find(function (part) { return part.indexOf('farzad-ai-supabase-config-v1=') === 0; });
+        cookieSaved = !!item && decodeURIComponent(item.substring(item.indexOf('=') + 1)) === value;
+      } catch (_) {}
+      if (!localSaved && !cookieSaved) throw new Error('مرورگر اجازه ذخیره‌سازی نمی‌دهد. سایت را مستقیماً در Chrome باز کنید.');
+      show('✓ تنظیمات Supabase با موفقیت ذخیره شد. اکنون صفحه را تازه‌سازی کنید.', true);
     } catch (error) {
       show('ذخیره نشد: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'), false);
     } finally {
