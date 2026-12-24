@@ -1071,4 +1071,42 @@
 })();
 </script>
 
+
+<!-- farzad-email-latin-normalizer: normalize Persian-script input in the email field -->
+<script>
+(function () {
+  'use strict';
+  var email = document.getElementById('authEmail');
+  if (!email) return;
+  var latin = {
+    'ا':'a','آ':'a','أ':'a','إ':'e','ء':'a','ب':'b','پ':'p','ت':'t','ث':'s',
+    'ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh',
+    'س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f',
+    'ق':'q','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n','و':'v','ه':'h',
+    'ۀ':'h','ة':'h','ی':'y','ي':'y','ى':'y','ئ':'y','ؤ':'v',
+    '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
+    '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'
+  };
+  function normalize(value) {
+    return Array.from(value, function (ch) { return latin[ch] || ch; }).join('');
+  }
+  email.addEventListener('input', function () {
+    var before = email.value;
+    var after = normalize(before);
+    if (after !== before) {
+      var start = email.selectionStart;
+      var end = email.selectionEnd;
+      email.value = after;
+      try {
+        var shift = before.length - after.length;
+        email.setSelectionRange(Math.max(0, start - shift), Math.max(0, end - shift));
+      } catch (_) {}
+    }
+  });
+  email.addEventListener('blur', function () {
+    email.value = normalize(email.value);
+  });
+})();
+</script>
+
 </body></html>
