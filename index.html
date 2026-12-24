@@ -996,4 +996,50 @@
  window.addEventListener('beforeunload',()=>{if(videoUrl)URL.revokeObjectURL(videoUrl)});
 })();
 
-</script></body></html>
+</script>
+<!-- مستقل از اسکریپت اصلی: ذخیره تنظیمات حساب حتی اگر اسکریپت اصلی خطا داشته باشد -->
+<script>
+(function () {
+  var button = document.getElementById('saveSupabaseConfig');
+  if (!button) return;
+  button.addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var status = document.getElementById('authStatus');
+    var urlField = document.getElementById('supabaseProjectUrl');
+    var keyField = document.getElementById('supabaseAnonKey');
+    function say(message) { if (status) status.textContent = message; }
+    var url = urlField ? urlField.value.trim().replace(/\\/+$/, '') : '';
+    var anonKey = keyField ? keyField.value.trim() : '';
+    try {
+      var parsed = new URL(url);
+      if (parsed.protocol !== 'https:' || !parsed.hostname || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(parsed.hostname)) {
+        throw new Error('آدرس پروژه باید به شکل https://شناسه.supabase.co باشد.');
+      }
+      if (!anonKey || !/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
+        throw new Error('کلید عمومی Supabase معتبر نیست؛ کلید Publishable یا anon را وارد کنید.');
+      }
+      var config = { url: url, anonKey: anonKey };
+      var value = JSON.stringify(config);
+      var stored = false;
+      try {
+        localStorage.setItem('farzad-ai-supabase-config-v1', value);
+        stored = localStorage.getItem('farzad-ai-supabase-config-v1') === value;
+      } catch (_) {}
+      if (!stored) {
+        try {
+          document.cookie = 'farzad-ai-supabase-config-v1=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+          var item = document.cookie.split('; ').find(function (part) { return part.indexOf('farzad-ai-supabase-config-v1=') === 0; });
+          stored = !!item && decodeURIComponent(item.substring(item.indexOf('=') + 1)) === value;
+        } catch (_) {}
+      }
+      if (!stored) throw new Error('مرورگر اجازه ذخیره‌سازی نمی‌دهد. سایت را مستقیماً در Chrome باز کنید.');
+      say('✓ تنظیمات Supabase با موفقیت ذخیره و بررسی شد. اکنون صفحه را تازه‌سازی کنید.');
+    } catch (error) {
+      say('ذخیره نشد: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'));
+    }
+  }, true);
+})();
+</script>
+
+</body></html>
