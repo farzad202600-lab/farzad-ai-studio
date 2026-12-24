@@ -124,9 +124,35 @@
 
   const AUTH_CONFIG_KEY = 'farzad-ai-supabase-config-v1';
   const AUTH_SESSION_KEY = 'farzad-ai-supabase-session-v1';
-  const readAuthConfig = () => { try { return JSON.parse(localStorage.getItem(AUTH_CONFIG_KEY) || '{}'); } catch { return {}; } };
+  const readAuthConfig = () => {
+    try {
+      const stored = localStorage.getItem(AUTH_CONFIG_KEY);
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    try {
+      const item = document.cookie.split('; ').find(part => part.startsWith(AUTH_CONFIG_KEY + '='));
+      return item ? JSON.parse(decodeURIComponent(item.slice(AUTH_CONFIG_KEY.length + 1))) : {};
+    } catch { return {}; }
+  };
+  const persistAuthConfig = (config) => {
+    const value = JSON.stringify(config);
+    try {
+      localStorage.setItem(AUTH_CONFIG_KEY, value);
+      if (localStorage.getItem(AUTH_CONFIG_KEY) === value) return true;
+    } catch {}
+    try {
+      document.cookie = AUTH_CONFIG_KEY + '=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+      const item = document.cookie.split('; ').find(part => part.startsWith(AUTH_CONFIG_KEY + '='));
+      return !!item && decodeURIComponent(item.slice(AUTH_CONFIG_KEY.length + 1)) === value;
+    } catch { return false; }
+  };
   const readAuthSession = () => { try { return JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch { return null; } };
-  const saveAuthSession = (session) => { if(session && session.access_token) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session)); else sessionStorage.removeItem(AUTH_SESSION_KEY); };
+  const saveAuthSession = (session) => {
+    try {
+      if(session && session.access_token) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+      else sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch {}
+  };
   const authMessage = (text) => { const node=$('authStatus'); if(node) node.textContent=text; };
   const authConfig = readAuthConfig();
   if($('supabaseProjectUrl')) $('supabaseProjectUrl').value=authConfig.url||'';
@@ -135,7 +161,7 @@
   async function supabaseAuthFetch(path, body) { const cfg=supabaseConfig(); if(!cfg) throw new Error('ابتدا آدرس Supabase و کلید عمومی را ذخیره کنید.'); const response=await fetch(cfg.url+path,{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}); const data=await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.msg||data.message||data.error_description||data.error||'درخواست حساب ناموفق بود.'); return data; }
   async function getValidAuthSession() { let session=readAuthSession(); if(!session?.access_token) return null; const expiresAt=Number(session.expires_at||0); if(expiresAt && expiresAt*1000>Date.now()+60000) return session; if(!session.refresh_token) { saveAuthSession(null); return null; } try { const refreshed=await supabaseAuthFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}); session={...refreshed,user:refreshed.user||session.user,expires_at:Math.floor(Date.now()/1000)+Number(refreshed.expires_in||3600)}; saveAuthSession(session); return session; } catch { saveAuthSession(null); return null; } }
   async function updateAccountUI() { const session=readAuthSession(); $('authAccountLabel').textContent=session?.user?.email||'ورود به حساب کاربری'; $('authCredit').textContent='اعتبار: —'; if(!session?.access_token) { clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.'); return; } const valid=await getValidAuthSession(); if(!valid) { $('authAccountLabel').textContent='نشست منقضی شده'; authMessage('نشست منقضی شده است؛ دوباره وارد شوید.'); clearMediaLibrary('نشست معتبر نیست؛ دوباره وارد شوید.'); return; } $('authAccountLabel').textContent=valid.user?.email||'حساب واردشده'; try { const base=($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,''); const r=await fetch(base+'/.netlify/functions/account-balance',{headers:{Authorization:'Bearer '+valid.access_token,Accept:'application/json'}}); const d=await r.json().catch(()=>({})); if(r.ok) $('authCredit').textContent='اعتبار: '+Number(d.balance).toLocaleString('fa-IR'); else authMessage(d.error||'دریافت اعتبار ناموفق بود.'); } catch { authMessage('ارتباط برای دریافت موجودی برقرار نشد.'); } await loadMediaLibrary(0); }
-  $('saveSupabaseConfig').onclick=()=>{const cfg=supabaseConfig(); if(!cfg){authMessage('آدرس HTTPS و کلید عمومی Supabase معتبر وارد کنید.');return;} localStorage.setItem(AUTH_CONFIG_KEY,JSON.stringify(cfg)); authMessage('تنظیمات عمومی Supabase در این مرورگر ذخیره شد.');};
+  $('saveSupabaseConfig').onclick=()=>{const cfg=supabaseConfig(); if(!cfg){authMessage('آدرس HTTPS و کلید عمومی Supabase معتبر وارد کنید.');return;} if(persistAuthConfig(cfg)){authMessage('تنظیمات عمومی Supabase ذخیره شد. پس از تازه‌سازی صفحه نیز باقی می‌ماند.');}else{authMessage('ذخیره‌سازی مرورگر در دسترس نیست؛ تنظیمات ذخیره نشد.');}};
   $('signUp').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||password.length<8) throw new Error('ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/signup',{email,password}); if(data.session){saveAuthSession({...data.session,user:data.user||data.session.user,expires_at:Math.floor(Date.now()/1000)+Number(data.session.expires_in||3600)}); await updateAccountUI(); authMessage('ثبت‌نام و ورود انجام شد.');} else authMessage('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کنید و سپس وارد شوید.'); }catch(e){authMessage(e.message||'ثبت‌نام ناموفق بود.');}};
   $('signIn').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||!password) throw new Error('ایمیل و رمز عبور را وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/token?grant_type=password',{email,password}); saveAuthSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)}); await updateAccountUI(); authMessage('ورود موفق بود.');}catch(e){authMessage(e.message||'ورود ناموفق بود.');}};
   $('signOut').onclick=async()=>{try{const session=readAuthSession(),cfg=supabaseConfig(); if(session?.access_token&&cfg) await fetch(cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+session.access_token}}).catch(()=>{});}finally{saveAuthSession(null);updateAccountUI();authMessage('از حساب خارج شدید.');}};
