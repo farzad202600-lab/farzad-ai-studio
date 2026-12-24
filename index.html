@@ -997,26 +997,46 @@
 })();
 
 </script>
-<!-- مستقل از اسکریپت اصلی: ذخیره تنظیمات حساب حتی اگر اسکریپت اصلی خطا داشته باشد -->
+<!-- ذخیره تنظیمات با پیام قابل مشاهده و مستقل از اسکریپت اصلی -->
 <script>
 (function () {
   var button = document.getElementById('saveSupabaseConfig');
   if (!button) return;
+  var status = document.getElementById('authStatus');
+  var toast = document.getElementById('saveConfigNotice');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'saveConfigNotice';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.style.cssText = 'display:none;margin:12px 0 0;padding:13px 15px;border:1px solid #68d5ad;border-radius:12px;background:#123328;color:#d9ffef;font: bold 14px/1.9 Tahoma,Arial,sans-serif;white-space:normal';
+    if (status && status.parentNode) status.parentNode.insertBefore(toast, status.nextSibling);
+    else button.parentNode.insertAdjacentElement('afterend', toast);
+  }
+  function show(message, success) {
+    if (status) status.textContent = message;
+    toast.textContent = message;
+    toast.style.display = 'block';
+    toast.style.borderColor = success ? '#68d5ad' : '#e5a36d';
+    toast.style.background = success ? '#123328' : '#3a251b';
+    toast.style.color = success ? '#d9ffef' : '#fff0df';
+  }
   button.addEventListener('click', function (event) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    var status = document.getElementById('authStatus');
     var urlField = document.getElementById('supabaseProjectUrl');
     var keyField = document.getElementById('supabaseAnonKey');
-    function say(message) { if (status) status.textContent = message; }
     var url = urlField ? urlField.value.trim().replace(/\\/+$/, '') : '';
     var anonKey = keyField ? keyField.value.trim() : '';
+    button.disabled = true;
+    var oldText = button.textContent;
+    button.textContent = 'در حال بررسی و ذخیره…';
     try {
       var parsed = new URL(url);
       if (parsed.protocol !== 'https:' || !parsed.hostname || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(parsed.hostname)) {
         throw new Error('آدرس پروژه باید به شکل https://شناسه.supabase.co باشد.');
       }
-      if (!anonKey || !/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
+      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
         throw new Error('کلید عمومی Supabase معتبر نیست؛ کلید Publishable یا anon را وارد کنید.');
       }
       var config = { url: url, anonKey: anonKey };
@@ -1034,9 +1054,12 @@
         } catch (_) {}
       }
       if (!stored) throw new Error('مرورگر اجازه ذخیره‌سازی نمی‌دهد. سایت را مستقیماً در Chrome باز کنید.');
-      say('✓ تنظیمات Supabase با موفقیت ذخیره و بررسی شد. اکنون صفحه را تازه‌سازی کنید.');
+      show('✓ تنظیمات Supabase با موفقیت ذخیره و بررسی شد. برای ادامه، صفحه را تازه‌سازی کنید.', true);
     } catch (error) {
-      say('ذخیره نشد: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'));
+      show('ذخیره نشد: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'), false);
+    } finally {
+      button.disabled = false;
+      button.textContent = oldText;
     }
   }, true);
 })();
