@@ -110,7 +110,7 @@
   <h3>🔌 اتصال امن موتورهای هوش مصنوعی</h3>
   <p>کلید API را داخل این فایل یا مرورگر وارد نکنید. در استقرار Netlify، کلید فقط در متغیر محرمانه سرور نگهداری می‌شود.</p>
   <label>آدرس سرور امن شما</label><input id="apiBase" type="url" placeholder="https://your-domain.example">
-  <label>مسیر بررسی اتصال</label><input id="healthPath" value="/.netlify/functions/health">
+  <label>مسیر بررسی اتصال</label><input id="healthPath" value="/api/health">
   <div class="tool-actions"><button class="secondary" id="saveApiConfig">ذخیره آدرس</button><button class="primary" id="testApi">بررسی اتصال</button></div>
   <p id="apiStatus" class="hint">در استقرار Netlify، آدرس سرور را خالی بگذارید تا از توابع امن همان سایت استفاده شود.</p>
   <div class="pill-note">برای فعال‌شدن تولید واقعی تصویر، ویدئو و تبدیل عکس به فیلم، باید یک backend امن به ارائه‌دهنده‌های موردنظر متصل شود. این صفحه به‌تنهایی نمی‌تواند کلید خصوصی را امن نگه دارد.</div>
@@ -173,7 +173,7 @@
   const supabaseConfig = () => { const stored=readAuthConfig()||{}; const urlField=$('supabaseProjectUrl'); const keyField=$('supabaseAnonKey'); const url=((urlField?.value||'').trim()||String(stored.url||'')).replace(/\/+$/,''); const anonKey=(keyField?.value||'').trim()||String(stored.anonKey||'').trim(); if(urlField&&!urlField.value.trim()&&url) urlField.value=url; if(keyField&&!keyField.value.trim()&&anonKey) keyField.value=anonKey; try { if(!url || !anonKey || new URL(url).protocol!=='https:') return null; return {url,anonKey}; } catch { return null; } };
   async function supabaseAuthFetch(path, body) { const cfg=supabaseConfig(); if(!cfg) throw new Error('ابتدا آدرس Supabase و کلید عمومی را ذخیره کنید.'); const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),15000); let response; try { response=await fetch(cfg.url+path,{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:controller.signal}); } catch(error) { if(error&&error.name==='AbortError') throw new Error('پاسخ Supabase پس از ۱۵ ثانیه نرسید؛ اتصال اینترنت یا دسترسی به سرویس را بررسی کنید.'); throw new Error('ارتباط با Supabase برقرار نشد؛ اینترنت، آدرس پروژه و کلید عمومی را بررسی کنید.'); } finally { clearTimeout(timer); } const data=await response.json().catch(()=>({})); if(!response.ok) { const message=data.msg||data.message||data.error_description||data.error; if(response.status===400) throw new Error(message||'ایمیل یا رمز عبور پذیرفته نشد؛ اطلاعات ورود را بررسی کنید.'); if(response.status===401) throw new Error(message||'کلید عمومی Supabase معتبر نیست یا دسترسی رد شده است.'); throw new Error(message||('درخواست حساب ناموفق بود؛ کد پاسخ '+response.status)); } return data; }
   async function getValidAuthSession() { let session=readAuthSession(); if(!session?.access_token) return null; const expiresAt=Number(session.expires_at||0); if(expiresAt && expiresAt*1000>Date.now()+60000) return session; if(!session.refresh_token) { saveAuthSession(null); return null; } try { const refreshed=await supabaseAuthFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}); session={...refreshed,user:refreshed.user||session.user,expires_at:Math.floor(Date.now()/1000)+Number(refreshed.expires_in||3600)}; saveAuthSession(session); return session; } catch { saveAuthSession(null); return null; } }
-  async function updateAccountUI() { const session=readAuthSession(); $('authAccountLabel').textContent=session?.user?.email||'ورود به حساب کاربری'; $('authCredit').textContent='اعتبار: —'; if(!session?.access_token) { clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.'); return; } const valid=await getValidAuthSession(); if(!valid) { $('authAccountLabel').textContent='نشست منقضی شده'; authMessage('نشست منقضی شده است؛ دوباره وارد شوید.'); clearMediaLibrary('نشست معتبر نیست؛ دوباره وارد شوید.'); return; } $('authAccountLabel').textContent=valid.user?.email||'حساب واردشده'; try { const base=($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,''); const r=await fetch(base+'/.netlify/functions/account-balance',{headers:{Authorization:'Bearer '+valid.access_token,Accept:'application/json'}}); const d=await r.json().catch(()=>({})); if(r.ok) $('authCredit').textContent='اعتبار: '+Number(d.balance).toLocaleString('fa-IR'); else authMessage(d.error||'دریافت اعتبار ناموفق بود.'); } catch { authMessage('ارتباط برای دریافت موجودی برقرار نشد.'); } await loadMediaLibrary(0); }
+  async function updateAccountUI() { const session=readAuthSession(); $('authAccountLabel').textContent=session?.user?.email||'ورود به حساب کاربری'; $('authCredit').textContent='اعتبار: —'; if(!session?.access_token) { clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.'); return; } const valid=await getValidAuthSession(); if(!valid) { $('authAccountLabel').textContent='نشست منقضی شده'; authMessage('نشست منقضی شده است؛ دوباره وارد شوید.'); clearMediaLibrary('نشست معتبر نیست؛ دوباره وارد شوید.'); return; } $('authAccountLabel').textContent=valid.user?.email||'حساب واردشده'; try { const base=($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,''); const r=await fetch(base+'/api/account-balance',{headers:{Authorization:'Bearer '+valid.access_token,Accept:'application/json'}}); const d=await r.json().catch(()=>({})); if(r.ok) $('authCredit').textContent='اعتبار: '+Number(d.balance).toLocaleString('fa-IR'); else authMessage(d.error||'دریافت اعتبار ناموفق بود.'); } catch { authMessage('ارتباط برای دریافت موجودی برقرار نشد.'); } await loadMediaLibrary(0); }
   $('saveSupabaseConfig').addEventListener('click', (event) => {
     event.preventDefault();
     const button = $('saveSupabaseConfig');
@@ -208,14 +208,14 @@
   const adminPanel=$('adminPanel');
   const adminStatus=(msg)=>{const n=$('adminStatus');if(n)n.textContent=msg;};
   const adminBase=()=>($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,'');
-  const adminFetch=async(path,opts={})=>{const session=await getValidAuthSession();if(!session?.access_token)throw new Error('برای مدیریت، ابتدا وارد حساب مدیر شوید.');const response=await fetch(adminBase()+'/.netlify/functions/'+path,{...opts,headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json',...(opts.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'درخواست مدیریت ناموفق بود.');return data;};
+  const adminFetch=async(path,opts={})=>{const session=await getValidAuthSession();if(!session?.access_token)throw new Error('برای مدیریت، ابتدا وارد حساب مدیر شوید.');const response=await fetch(adminBase()+'/api/'+path,{...opts,headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json',...(opts.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'درخواست مدیریت ناموفق بود.');return data;};
   let mediaOffset=0;
   function clearMediaLibrary(message){const status=$('mediaLibraryStatus');if(status)status.textContent=message;const items=$('mediaLibraryItems');if(items)items.replaceChildren();$('mediaPrevPage').disabled=true;$('mediaNextPage').disabled=true;}
   function renderMediaLibrary(data){const root=$('mediaLibraryItems');root.replaceChildren();const items=Array.isArray(data.items)?data.items:[];if(!items.length){$('mediaLibraryStatus').textContent='در این صفحه ویدئوی ذخیره‌شده‌ای پیدا نشد.';}else{$('mediaLibraryStatus').textContent=`${items.length.toLocaleString('fa-IR')} ویدئو در این صفحه · پیوندها تا یک ساعت معتبرند.`;}
     for(const item of items){const card=document.createElement('article');card.style.cssText='background:#11111d;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0';const heading=document.createElement('strong');heading.textContent=item.operationType==='image_to_video_generation'?'تبدیل عکس به ویدئو':'تولید ویدئو';heading.style.display='block';heading.style.marginBottom='8px';card.appendChild(heading);const date=document.createElement('p');date.className='auth-status';date.textContent=item.createdAt?new Date(item.createdAt).toLocaleString('fa-IR'):'تاریخ نامشخص';card.appendChild(date);if(item.videoUrl){const video=document.createElement('video');video.controls=true;video.preload='none';video.playsInline=true;video.src=item.videoUrl;video.style.cssText='width:100%;max-height:300px;border-radius:9px;background:#000';card.appendChild(video);const link=document.createElement('a');link.href=item.videoUrl;link.download='farzad-ai-video.mp4';link.target='_blank';link.rel='noopener noreferrer';link.textContent='پخش / دریافت ویدئو';link.style.cssText='display:inline-block;color:var(--gold);margin-top:9px;font-size:13px';card.appendChild(link);}else{const unavailable=document.createElement('p');unavailable.className='auth-status';unavailable.textContent='لینک این فایل فعلاً در دسترس نیست؛ بعداً دوباره تازه‌سازی کنید.';card.appendChild(unavailable);}root.appendChild(card);}
     $('mediaPrevPage').disabled=mediaOffset<=0;$('mediaNextPage').disabled=!data.hasMore;
   }
-  async function loadMediaLibrary(offset=mediaOffset){const session=await getValidAuthSession();if(!session?.access_token){clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.');return;}mediaOffset=offset;$('mediaLibraryStatus').textContent='در حال دریافت ویدئوهای ذخیره‌شده…';$('refreshMediaLibrary').disabled=true;try{const response=await fetch(adminBase()+'/.netlify/functions/user-media-library?limit=12&offset='+mediaOffset,{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'دریافت کتابخانه رسانه ناموفق بود.');renderMediaLibrary(data);}catch(error){$('mediaLibraryStatus').textContent=error.message||'کتابخانه رسانه در دسترس نیست.';$('mediaLibraryItems').replaceChildren();}finally{$('refreshMediaLibrary').disabled=false;}}
+  async function loadMediaLibrary(offset=mediaOffset){const session=await getValidAuthSession();if(!session?.access_token){clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.');return;}mediaOffset=offset;$('mediaLibraryStatus').textContent='در حال دریافت ویدئوهای ذخیره‌شده…';$('refreshMediaLibrary').disabled=true;try{const response=await fetch(adminBase()+'/api/user-media-library?limit=12&offset='+mediaOffset,{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'دریافت کتابخانه رسانه ناموفق بود.');renderMediaLibrary(data);}catch(error){$('mediaLibraryStatus').textContent=error.message||'کتابخانه رسانه در دسترس نیست.';$('mediaLibraryItems').replaceChildren();}finally{$('refreshMediaLibrary').disabled=false;}}
   $('refreshMediaLibrary').onclick=()=>loadMediaLibrary(mediaOffset);
   $('mediaPrevPage').onclick=()=>loadMediaLibrary(Math.max(0,mediaOffset-12));
   $('mediaNextPage').onclick=()=>loadMediaLibrary(mediaOffset+12);
@@ -637,7 +637,7 @@
     try {
       const session = await getValidAuthSession();
       if (!session?.access_token) throw new Error('برای تولید تصویر ابتدا وارد حساب کاربری شوید.');
-      const response = await fetch(base + '/.netlify/functions/generate-image', {
+      const response = await fetch(base + '/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
         body: JSON.stringify({ prompt: promptText, ratio: fields.ratio.value, style: fields.style.value, operationKey: crypto.randomUUID() }),
@@ -675,7 +675,7 @@
     const duration = Number((digits.match(/[0-9]+/) || [])[0] || 0);
     if (duration < 2 || duration > 15) throw new Error('تولید مولد فعلاً فقط ویدئوهای ۲ تا ۱۵ ثانیه‌ای می‌سازد. برای ۲۰ یا ۳۰ ثانیه از کارگاه ویدئوی اسلایدی استفاده کنید.');
     const operationKey = crypto.randomUUID();
-    const response = await fetch(base + '/.netlify/functions/generate-video', {
+    const response = await fetch(base + '/api/generate-video', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
       body: JSON.stringify({ prompt: promptText + '\n\nVisual style: ' + fields.style.value, duration, ratio: '9:16', operationKey })
@@ -687,7 +687,7 @@
     const startedAt = Date.now();
     while (Date.now() - startedAt < 6 * 60 * 1000) {
       await new Promise(resolve => setTimeout(resolve, 3000));
-      const statusResponse = await fetch(base + '/.netlify/functions/video-status', {
+      const statusResponse = await fetch(base + '/api/video-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
         body: JSON.stringify({ operationKey })
@@ -721,7 +721,7 @@
     const duration = Number((digits.match(/[0-9]+/) || [])[0] || 0);
     if (duration < 2 || duration > 15) throw new Error('تبدیل عکس به ویدئو فعلاً فقط مدت ۲ تا ۱۵ ثانیه را پشتیبانی می‌کند.');
     const operationKey = crypto.randomUUID();
-    const prepare = await fetch(base + '/.netlify/functions/prepare-video-image-upload', {
+    const prepare = await fetch(base + '/api/prepare-video-image-upload', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
       body: JSON.stringify({ operationKey, fileName: selectedFile.name, mimeType: selectedFile.type, fileSize: selectedFile.size })
     });
@@ -733,7 +733,7 @@
     const put = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': selectedFile.type, 'x-upsert': 'false', apikey: cfg.anonKey }, body: selectedFile });
     if (!put.ok) throw new Error('بارگذاری تصویر در فضای امن ناموفق بود؛ کد HTTP ' + put.status);
     setNotice('تصویر امن بارگذاری شد؛ در حال ثبت درخواست و رزرو اعتبار…');
-    const response = await fetch(base + '/.netlify/functions/generate-image-to-video', {
+    const response = await fetch(base + '/api/generate-image-to-video', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
       body: JSON.stringify({ prompt: promptText + '\n\nVisual style: ' + fields.style.value, duration, resolution: '768P', operationKey, objectPath: upload.objectPath })
     });
@@ -744,7 +744,7 @@
     const startedAt = Date.now();
     while (Date.now() - startedAt < 6 * 60 * 1000) {
       await new Promise(resolve => setTimeout(resolve, 3000));
-      const statusResponse = await fetch(base + '/.netlify/functions/video-status', {
+      const statusResponse = await fetch(base + '/api/video-status', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
         body: JSON.stringify({ operationKey })
       });
@@ -992,8 +992,8 @@
  }
  $('stopVideo').onclick=()=>{videoCancelRequested=true;if(activeRecorder&&activeRecorder.state!=='inactive'){try{activeRecorder.stop();}catch(_){}}};
  $('makeVideo').onclick=makeVideo;$('downloadVideo').onclick=()=>{if(!videoBlob)return;const a=document.createElement('a');a.href=videoUrl;a.download='farzad-ai-video.webm';a.click()};
- $('saveApiConfig').onclick=()=>{const v=$('apiBase').value.trim();try{if(v&&!['http:','https:'].includes(new URL(v).protocol))throw Error('protocol');localStorage.setItem('farzad-ai-api-base',v);localStorage.setItem('farzad-ai-health-path',$('healthPath').value.trim()||'/.netlify/functions/health');$('apiStatus').textContent='آدرس سرور در همین مرورگر ذخیره شد؛ هیچ کلید API ذخیره نشده است.'}catch(_){$('apiStatus').textContent='آدرس سرور معتبر نیست.'}};try{$('apiBase').value=localStorage.getItem('farzad-ai-api-base')||'';$('healthPath').value=localStorage.getItem('farzad-ai-health-path')||'/.netlify/functions/health';if($('apiBase').value)$('apiStatus').textContent='آدرس سرور ذخیره‌شده آماده بررسی است.'}catch(_){}
- $('testApi').onclick=async()=>{let base=$('apiBase').value.trim()||window.location.origin,path=$('healthPath').value.trim()||'/.netlify/functions/health';try{const u=new URL(path,base);$('apiStatus').textContent='در حال بررسی…';const r=await fetch(u,{method:'GET',headers:{Accept:'application/json'}});const d=await r.json().catch(()=>({}));$('apiStatus').textContent=!r.ok?`سرور پاسخ داد اما وضعیت HTTP ${r.status} است.`:(d.configured===false?'اتصال برقرار است؛ اما OPENAI_API_KEY در تنظیمات محرمانه Netlify تعریف نشده است.':d.generationEnabled===false?'تابع سرور آماده است؛ تولید تا فعال‌سازی احراز هویت و محدودیت مصرف غیرفعال نگه داشته شده است.':`اتصال برقرار است (HTTP ${r.status})؛ تابع سرور پاسخ می‌دهد.`)}catch(e){$('apiStatus').textContent='اتصال برقرار نشد؛ آدرس، اینترنت، HTTPS و تنظیمات CORS سرور را بررسی کنید.'}};
+ $('saveApiConfig').onclick=()=>{const v=$('apiBase').value.trim();try{if(v&&!['http:','https:'].includes(new URL(v).protocol))throw Error('protocol');localStorage.setItem('farzad-ai-api-base',v);localStorage.setItem('farzad-ai-health-path',$('healthPath').value.trim()||'/api/health');$('apiStatus').textContent='آدرس سرور در همین مرورگر ذخیره شد؛ هیچ کلید API ذخیره نشده است.'}catch(_){$('apiStatus').textContent='آدرس سرور معتبر نیست.'}};try{$('apiBase').value=localStorage.getItem('farzad-ai-api-base')||'';$('healthPath').value=localStorage.getItem('farzad-ai-health-path')||'/api/health';if($('apiBase').value)$('apiStatus').textContent='آدرس سرور ذخیره‌شده آماده بررسی است.'}catch(_){}
+ $('testApi').onclick=async()=>{let base=$('apiBase').value.trim()||window.location.origin,path=$('healthPath').value.trim()||'/api/health';try{const u=new URL(path,base);$('apiStatus').textContent='در حال بررسی…';const r=await fetch(u,{method:'GET',headers:{Accept:'application/json'}});const d=await r.json().catch(()=>({}));$('apiStatus').textContent=!r.ok?`سرور پاسخ داد اما وضعیت HTTP ${r.status} است.`:(d.configured===false?'اتصال برقرار است؛ اما OPENAI_API_KEY در تنظیمات محرمانه Netlify تعریف نشده است.':d.generationEnabled===false?'تابع سرور آماده است؛ تولید تا فعال‌سازی احراز هویت و محدودیت مصرف غیرفعال نگه داشته شده است.':`اتصال برقرار است (HTTP ${r.status})؛ تابع سرور پاسخ می‌دهد.`)}catch(e){$('apiStatus').textContent='اتصال برقرار نشد؛ آدرس، اینترنت، HTTPS و تنظیمات CORS سرور را بررسی کنید.'}};
  window.addEventListener('beforeunload',()=>{if(videoUrl)URL.revokeObjectURL(videoUrl)});
 })();
 
