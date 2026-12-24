@@ -997,9 +997,10 @@
 })();
 
 </script>
-<!-- ذخیره تنظیمات Supabase با اعتبارسنجی روشن و ذخیره یکپارچه -->
+<!-- ذخیره تنظیمات Supabase همراه با اعتبارسنجی واقعی کلید در Auth Health -->
 <script>
 (function () {
+  'use strict';
   var button = document.getElementById('saveSupabaseConfig');
   if (!button) return;
   var status = document.getElementById('authStatus');
@@ -1021,18 +1022,33 @@
     toast.style.background = success ? '#123328' : '#3a251b';
     toast.style.color = success ? '#d9ffef' : '#fff0df';
   }
-  button.addEventListener('click', function (event) {
+  function saveConfig(url, anonKey) {
+    var config = { url: url, anonKey: anonKey };
+    var value = JSON.stringify(config);
+    var localSaved = false;
+    var cookieSaved = false;
+    try {
+      localStorage.setItem('farzad-ai-supabase-config-v1', value);
+      localSaved = localStorage.getItem('farzad-ai-supabase-config-v1') === value;
+    } catch (_) {}
+    try {
+      document.cookie = 'farzad-ai-supabase-config-v1=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+      var item = document.cookie.split('; ').find(function (part) { return part.indexOf('farzad-ai-supabase-config-v1=') === 0; });
+      cookieSaved = !!item && decodeURIComponent(item.substring(item.indexOf('=') + 1)) === value;
+    } catch (_) {}
+    return localSaved || cookieSaved;
+  }
+  button.addEventListener('click', async function (event) {
     event.preventDefault();
     event.stopImmediatePropagation();
     var urlField = document.getElementById('supabaseProjectUrl');
     var keyField = document.getElementById('supabaseAnonKey');
-    var url = urlField ? urlField.value.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '').trim().replace(/\\/+$/, '') : '';
-    var anonKey = keyField ? keyField.value.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '').replace(/\\s+/g, '').trim() : '';
-    button.disabled = true;
+    var url = urlField ? urlField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').trim().replace(/\/+$/, '') : '';
+    var anonKey = keyField ? keyField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, '').trim() : '';
     var oldText = button.textContent;
-    button.textContent = 'در حال بررسی و ذخیره…';
+    button.disabled = true;
+    button.textContent = 'در حال آزمایش کلید…';
     try {
-      // Restore this project's known URL if the field is empty; never overwrite a non-empty user value.
       if (!url) {
         url = 'https://wrpawynzgophsanbvkvh.supabase.co';
         if (urlField) urlField.value = url;
@@ -1040,29 +1056,43 @@
       var parsed;
       try { parsed = new URL(url); }
       catch (_) { throw new Error('آدرس Supabase قابل شناسایی نیست. آدرس کامل پروژه را وارد کنید.'); }
-      if (parsed.protocol !== 'https:' || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(parsed.hostname) || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      if (parsed.protocol !== 'https:' || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname) || parsed.pathname !== '/' || parsed.search || parsed.hash) {
         throw new Error('آدرس پروژه باید فقط به شکل https://شناسه.supabase.co باشد.');
       }
-      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
+      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
         throw new Error('کلید عمومی Supabase خالی یا نامعتبر است. کلید Publishable یا anon را وارد کنید.');
       }
-      var config = { url: parsed.origin, anonKey: anonKey };
-      var value = JSON.stringify(config);
-      var localSaved = false;
-      var cookieSaved = false;
+      if (!saveConfig(parsed.origin, anonKey)) {
+        throw new Error('ذخیره‌سازی مرورگر انجام نشد. سایت را مستقیماً در Chrome باز کنید.');
+      }
+      button.textContent = 'در حال بررسی اتصال Supabase…';
+      var controller = new AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, 12000);
+      var response;
       try {
-        localStorage.setItem('farzad-ai-supabase-config-v1', value);
-        localSaved = localStorage.getItem('farzad-ai-supabase-config-v1') === value;
-      } catch (_) {}
-      try {
-        document.cookie = 'farzad-ai-supabase-config-v1=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
-        var item = document.cookie.split('; ').find(function (part) { return part.indexOf('farzad-ai-supabase-config-v1=') === 0; });
-        cookieSaved = !!item && decodeURIComponent(item.substring(item.indexOf('=') + 1)) === value;
-      } catch (_) {}
-      if (!localSaved && !cookieSaved) throw new Error('مرورگر اجازه ذخیره‌سازی نمی‌دهد. سایت را مستقیماً در Chrome باز کنید.');
-      show('✓ تنظیمات Supabase با موفقیت ذخیره شد. اکنون صفحه را تازه‌سازی کنید.', true);
+        response = await fetch(parsed.origin + '/auth/v1/health', {
+          method: 'GET',
+          headers: { apikey: anonKey, Accept: 'application/json' },
+          cache: 'no-store',
+          signal: controller.signal
+        });
+      } catch (networkError) {
+        show(networkError && networkError.name === 'AbortError'
+          ? 'تنظیمات ذخیره شد، اما بررسی Supabase پس از ۱۲ ثانیه پایان یافت. اینترنت را بررسی کنید و دوباره بزنید.'
+          : 'تنظیمات ذخیره شد، اما اتصال برای آزمایش کلید برقرار نشد. اینترنت را بررسی کنید و دوباره بزنید.', false);
+        return;
+      } finally {
+        window.clearTimeout(timer);
+      }
+      if (response.ok) {
+        show('✓ کلید عمومی پذیرفته شد و تنظیمات Supabase ذخیره شد. اکنون ورود را امتحان کنید.', true);
+      } else if (response.status === 401) {
+        show('کلید در این پروژه پذیرفته نشد (HTTP 401). آدرس پروژه و Publishable key باید از همان پروژه باشند؛ کلید Secret را وارد نکنید.', false);
+      } else {
+        show('تنظیمات ذخیره شد، اما آزمایش Supabase پاسخ HTTP ' + response.status + ' داد. لطفاً دوباره تلاش کنید.', false);
+      }
     } catch (error) {
-      show('ذخیره نشد: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'), false);
+      show('ذخیره/بررسی ناموفق بود: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'), false);
     } finally {
       button.disabled = false;
       button.textContent = oldText;
