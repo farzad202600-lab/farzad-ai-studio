@@ -1109,4 +1109,29 @@
 })();
 </script>
 
+
+<!-- farzad-email-persistence-v1: remember email only; never persist password -->
+<script>
+(function () {
+  'use strict';
+  var email = document.getElementById('authEmail');
+  if (!email) return;
+  var storageKey = 'farzad-ai-login-email-v1';
+  try {
+    var savedEmail = localStorage.getItem(storageKey);
+    if (savedEmail && !email.value) email.value = savedEmail;
+  } catch (_) {}
+  function rememberEmail() {
+    try {
+      var value = email.value.trim();
+      if (value) localStorage.setItem(storageKey, value);
+      else localStorage.removeItem(storageKey);
+    } catch (_) {}
+  }
+  email.addEventListener('input', rememberEmail);
+  email.addEventListener('change', rememberEmail);
+  email.addEventListener('blur', rememberEmail);
+})();
+</script>
+
 </body></html>
