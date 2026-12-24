@@ -1036,7 +1036,7 @@
       if (parsed.protocol !== 'https:' || !parsed.hostname || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname)) {
         throw new Error('آدرس پروژه باید به شکل https://شناسه.supabase.co باشد.');
       }
-      if (!/^(sb_publishable_[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
+      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
         throw new Error('کلید عمومی Supabase معتبر نیست؛ کلید Publishable یا anon را وارد کنید.');
       }
       var config = { url: url, anonKey: anonKey };
