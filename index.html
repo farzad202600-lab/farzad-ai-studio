@@ -136,15 +136,27 @@
   };
   const persistAuthConfig = (config) => {
     const value = JSON.stringify(config);
+    let localSaved = false;
+    let cookieSaved = false;
+
+    // Save in both stores: localStorage is primary; the first-party cookie
+    // provides a fallback on browsers that clear or isolate local storage.
     try {
       localStorage.setItem(AUTH_CONFIG_KEY, value);
-      if (localStorage.getItem(AUTH_CONFIG_KEY) === value) return true;
+      localSaved = localStorage.getItem(AUTH_CONFIG_KEY) === value;
     } catch {}
+
     try {
-      document.cookie = AUTH_CONFIG_KEY + '=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
-      const item = document.cookie.split('; ').find(part => part.startsWith(AUTH_CONFIG_KEY + '='));
-      return !!item && decodeURIComponent(item.slice(AUTH_CONFIG_KEY.length + 1)) === value;
-    } catch { return false; }
+      document.cookie = AUTH_CONFIG_KEY + '=' + encodeURIComponent(value) +
+        '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+      const item = document.cookie.split('; ').find(part =>
+        part.startsWith(AUTH_CONFIG_KEY + '=')
+      );
+      cookieSaved = !!item &&
+        decodeURIComponent(item.slice(AUTH_CONFIG_KEY.length + 1)) === value;
+    } catch {}
+
+    return localSaved || cookieSaved;
   };
   const readAuthSession = () => { try { return JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch { return null; } };
   const saveAuthSession = (session) => {
