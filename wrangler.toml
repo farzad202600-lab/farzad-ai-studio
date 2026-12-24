@@ -1,0 +1,5 @@
+# Cloudflare Pages configuration for the existing repository.
+# Keep the site root as the static output; Pages discovers ./functions automatically.
+name = "farzad-ai-studio"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-24"
