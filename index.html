@@ -1026,7 +1026,7 @@
     event.stopImmediatePropagation();
     var urlField = document.getElementById('supabaseProjectUrl');
     var keyField = document.getElementById('supabaseAnonKey');
-    var url = urlField ? urlField.value.trim().replace(/\\/+$/, '') : '';
+    var url = urlField ? urlField.value.trim().replace(/\/+$/, '') : '';
     var anonKey = keyField ? keyField.value.trim() : '';
     button.disabled = true;
     var oldText = button.textContent;
