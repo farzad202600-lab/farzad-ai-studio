@@ -1043,8 +1043,8 @@
     event.stopImmediatePropagation();
     var urlField = document.getElementById('supabaseProjectUrl');
     var keyField = document.getElementById('supabaseAnonKey');
-    var rawUrl = urlField ? urlField.value.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '').trim().replace(/^["']|["']$/g, '') : '';
-    var anonKey = keyField ? keyField.value.replace(/[\\u200B-\\u200D\\u2060\\uFEFF]/g, '').replace(/\\s+/g, '').trim() : '';
+    var rawUrl = urlField ? urlField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').trim().replace(/^["']|["']$/g, '') : '';
+    var anonKey = keyField ? keyField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, '').trim() : '';
     // Recover safely if the public key was accidentally pasted into the URL field.
     if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(rawUrl) && !anonKey) {
       anonKey = rawUrl;
@@ -1052,11 +1052,11 @@
       if (keyField) keyField.value = anonKey;
     }
     // Accept a project reference, a bare Supabase hostname, or a full HTTPS URL.
-    rawUrl = rawUrl.replace(/^Supabase\\s*(?:project\\s*)?URL\\s*:?\\s*/i, '').replace(/\\s+/g, '');
+    rawUrl = rawUrl.replace(/^Supabase\s*(?:project\s*)?URL\s*:?\s*/i, '').replace(/\s+/g, '');
     if (!rawUrl) rawUrl = 'https://wrpawynzgophsanbvkvh.supabase.co';
     else if (/^[a-z0-9-]+$/i.test(rawUrl)) rawUrl = 'https://' + rawUrl + '.supabase.co';
-    else if (/^[a-z0-9-]+\\.supabase\\.co$/i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
-    var url = rawUrl.replace(/\\/+$/, '');
+    else if (/^[a-z0-9-]+\.supabase\.co$/i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+    var url = rawUrl.replace(/\/+$/, '');
     if (urlField) urlField.value = url;
     if (keyField && anonKey) keyField.value = anonKey;
     var oldText = button.textContent;
