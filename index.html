@@ -122,6 +122,7 @@
 (() => {
   'use strict';
 
+  const $ = (id) => document.getElementById(id);
   const AUTH_CONFIG_KEY = 'farzad-ai-supabase-config-v1';
   const AUTH_SESSION_KEY = 'farzad-ai-supabase-session-v1';
   const readAuthConfig = () => {
