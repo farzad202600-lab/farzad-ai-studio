@@ -1134,4 +1134,27 @@
 })();
 </script>
 
+
+<!-- farzad-login-feedback-v1: show immediate visible feedback for sign-in clicks -->
+<script>
+(function () {
+  'use strict';
+  var button = document.getElementById('signIn');
+  var status = document.getElementById('authStatus');
+  if (!button || !status) return;
+  button.addEventListener('click', function () {
+    status.textContent = 'درخواست ورود دریافت شد؛ در حال بررسی ایمیل، رمز عبور و اتصال Supabase…';
+    status.style.display = 'block';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'assertive');
+    var message = status.textContent;
+    window.setTimeout(function () {
+      if (status.textContent === message) {
+        status.textContent = 'درخواست ارسال شد اما پاسخی دریافت نشد. اتصال اینترنت و تنظیمات Supabase را بررسی کنید و دوباره تلاش کنید.';
+      }
+    }, 15000);
+  }, true);
+})();
+</script>
+
 </body></html>
