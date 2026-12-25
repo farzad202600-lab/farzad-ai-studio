@@ -250,7 +250,7 @@
     try {
       const email=$('authEmail').value.trim();
       if(!email) throw new Error('ابتدا ایمیل حساب خود را وارد کنید.');
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('نشانی ایمیل را بررسی کنید.');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('نشانی ایمیل را بررسی کنید.');
       button.disabled=true;
       button.textContent='در حال ارسال…';
       const redirectUrl=new URL('/',window.location.origin);
