@@ -264,7 +264,7 @@
     }
   };
   $('signIn').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||!password) throw new Error('ایمیل و رمز عبور را وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/token?grant_type=password',{email,password}); saveAuthSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)}); await updateAccountUI(); authMessage('ورود موفق بود.');}catch(e){authMessage(e.message||'ورود ناموفق بود.');}};
-  $('resetPassword').onclick=async()=>{try{const email=$('authEmail').value.trim();if(!email)throw new Error('ابتدا ایمیل حساب خود را وارد کنید.');if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('نشانی ایمیل را بررسی کنید.');await supabaseAuthFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(authConfirmationRedirect()),{email});authMessage('درخواست بازیابی ارسال شد. ایمیل خود را بررسی کنید و لینک تازه را باز کنید؛ سپس رمز جدید را در همین صفحه ذخیره کنید. پوشه هرزنامه را هم بررسی کنید.');}catch(e){authMessage(e.message||'ارسال لینک بازیابی ناموفق بود.');}};
+  $('resetPassword').onclick=async()=>{try{const email=$('authEmail').value.trim();if(!email)throw new Error('ابتدا ایمیل حساب خود را وارد کنید.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('نشانی ایمیل را بررسی کنید.');await supabaseAuthFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(authConfirmationRedirect()),{email});authMessage('درخواست بازیابی ارسال شد. ایمیل خود را بررسی کنید و لینک تازه را باز کنید؛ سپس رمز جدید را در همین صفحه ذخیره کنید. پوشه هرزنامه را هم بررسی کنید.');}catch(e){authMessage(e.message||'ارسال لینک بازیابی ناموفق بود.');}};
   $('saveNewPassword').onclick=async()=>{try{const password=$('authPassword').value;const session=readAuthSession();const cfg=supabaseConfig();if(!session?.access_token||!cfg)throw new Error('لینک بازیابی معتبر نیست؛ دوباره درخواست بازیابی بدهید.');if(password.length<8)throw new Error('رمز جدید باید حداقل ۸ کاراکتر باشد.');const response=await fetch(cfg.url+'/auth/v1/user',{method:'PUT',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({password})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.msg||data.message||data.error_description||'ذخیره رمز جدید ناموفق بود.');saveAuthSession({...session,user:data,expires_at:session.expires_at||Math.floor(Date.now()/1000)+3600});$('saveNewPassword').hidden=true;$('authPassword').value='';$('authPassword').placeholder='رمز عبور';$('authPassword').autocomplete='current-password';await updateAccountUI();authMessage('✓ رمز حساب Supabase با موفقیت تغییر کرد. اکنون با رمز جدید وارد شوید.');}catch(e){authMessage(e.message||'تغییر رمز انجام نشد.');}};
 
   $('signOut').onclick=async()=>{try{const session=readAuthSession(),cfg=supabaseConfig(); if(session?.access_token&&cfg) await fetch(cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+session.access_token}}).catch(()=>{});}finally{saveAuthSession(null);updateAccountUI();authMessage('از حساب خارج شدید.');}};
@@ -933,29 +933,3 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
         fallbackDeleted = localStorage.getItem(STORAGE_KEY) === null;
-      } catch (_) { /* Report partial deletion below. */ }
-
-      if (dbDeleted && fallbackDeleted) {
-        setNotice('ذخیره آخرین پروژه از این مرورگر پاک شد. فایل انتخاب‌شده فعلی در فرم باقی می‌ماند.');
-      } else if (fallbackDeleted) {
-        setNotice('نسخه پشتیبان پاک شد، اما حذف اطلاعات پایگاه داده تأیید نشد؛ ممکن است بخشی از ذخیره باقی مانده باشد.');
-      } else {
-        setNotice('پاک‌کردن کامل ذخیره‌سازی تأیید نشد؛ ممکن است اطلاعاتی در مرورگر باقی مانده باشد.');
-      }
-    } finally {
-      busy = false;
-      $('clearProject').disabled = false;
-      $('saveProject').disabled = false;
-      $('restoreProject').disabled = false;
-      $('generate').disabled = false;
-    }
-  });
-  window.addEventListener('beforeunload', clearPreviewUrl);
-  setMode('image');
-})();
-
-
-// Local production tools: poster renderer, browser speech and slideshow video.
-(() => {
- 'use strict'; const $=id=>document.getElementById(id); let posterPhoto=null, videoBlob=null, videoUrl=null, activeRecorder=null, videoCancelRequested=false;
- const poster=$('posterCanvas'), pctx=poster.getContext('2d');
