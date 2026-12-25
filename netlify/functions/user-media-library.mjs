@@ -24,14 +24,14 @@ async function createSignedUrl(config, objectPath) {
 export default async (request) => {
   if (request.method !== 'GET') return response(405, { error: 'فقط درخواست GET مجاز است.' });
   const config = getSupabaseConfig();
-  if (!config) return response(503, { error: 'تنظیمات Supabase سمت سرور کامل نیست.' });
+  if (!config) return response(503, { error: 'تنظیمات محرمانه Supabase در Netlify کامل نیست؛ SUPABASE_URL، SUPABASE_ANON_KEY و SUPABASE_SERVICE_ROLE_KEY باید در محیط سرور تنظیم شوند.' });
   const auth = await verifySupabaseUser(request, config);
   if (!auth.ok) return response(auth.status, { error: auth.error });
 
   const url = new URL(request.url);
   const rawLimit = url.searchParams.get('limit') ?? '20';
   const rawOffset = url.searchParams.get('offset') ?? '0';
-  if (!/^\d{1,3}$/.test(rawLimit) || !/^\d{1,6}$/.test(rawOffset)) return response(400, { error: 'صفحه‌بندی معتبر نیست.' });
+  if (!/^\\d{1,3}$/.test(rawLimit) || !/^\\d{1,6}$/.test(rawOffset)) return response(400, { error: 'صفحه‌بندی معتبر نیست.' });
   const limit = Number(rawLimit);
   const offset = Number(rawOffset);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_LIMIT || !Number.isSafeInteger(offset) || offset > MAX_OFFSET) {
@@ -43,17 +43,21 @@ export default async (request) => {
     rows = await callServiceRpc(config, 'studio_list_user_media', {
       p_user_id: auth.user.id, p_limit: limit + 1, p_offset: offset
     });
-  } catch {
-    return response(503, { error: 'فهرست رسانه‌ها از پایگاه داده دریافت نشد.' });
+  } catch (error) {
+    const code = String(error?.code || '');
+    const status = Number(error?.status || 0);
+    if (status === 404 || code === 'PGRST202' || code === '42883') {
+      return response(503, { error: 'تابع کتابخانه رسانه در Supabase نصب نشده است. مهاجرت 202611190012_user_media_library.sql باید در SQL Editor اجرا شود.', code: 'MEDIA_LIBRARY_MIGRATION_MISSING' });
+    }
+    return response(503, { error: 'ارتباط با پایگاه داده کتابخانه رسانه برقرار نشد. متغیرهای محرمانه Supabase و دسترسی تابع را بررسی کنید.', code: 'MEDIA_LIBRARY_DATABASE_UNAVAILABLE' });
   }
-  if (!Array.isArray(rows)) return response(503, { error: 'ساختار فهرست رسانه‌ها معتبر نیست.' });
+  if (!Array.isArray(rows)) return response(503, { error: 'ساختار فهرست رسانه‌ها معتبر نیست.', code: 'MEDIA_LIBRARY_INVALID_RESPONSE' });
   const hasMore = rows.length > limit;
   const page = rows.slice(0, limit);
   const items = [];
   for (const row of page) {
     const path = typeof row?.result_path === 'string' ? row.result_path : '';
-    // Never sign a path outside the verified user's namespace or an unexpected object name.
-    if (!path.startsWith(`${auth.user.id}/`) || !new RegExp(`^${auth.user.id}/[0-9a-f-]{36}\\.mp4$`, 'i').test(path)) continue;
+    if (!path.startsWith(`${auth.user.id}/`) || !new RegExp(`^${auth.user.id}/[0-9a-f-]{36}\\\\.mp4$`, 'i').test(path)) continue;
     try {
       const videoUrl = await createSignedUrl(config, path);
       items.push({
@@ -65,7 +69,6 @@ export default async (request) => {
         expiresIn: 3600
       });
     } catch {
-      // Keep the list usable if one archived object is temporarily unavailable.
       items.push({ id: row.id, operationType: row.operation_type, createdAt: row.created_at, unavailable: true });
     }
   }
