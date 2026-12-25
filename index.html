@@ -182,6 +182,83 @@
   if($('supabaseProjectUrl')) $('supabaseProjectUrl').value=authConfig.url||'';
   if($('supabaseAnonKey')) $('supabaseAnonKey').value=authConfig.anonKey||'';
   const supabaseConfig = () => { const stored=readAuthConfig()||{}; const urlField=$('supabaseProjectUrl'); const keyField=$('supabaseAnonKey'); const url=((urlField?.value||'').trim()||String(stored.url||'')).replace(/\/+$/,''); const anonKey=(keyField?.value||'').trim()||String(stored.anonKey||'').trim(); if(urlField&&!urlField.value.trim()&&url) urlField.value=url; if(keyField&&!keyField.value.trim()&&anonKey) keyField.value=anonKey; try { if(!url || !anonKey || new URL(url).protocol!=='https:') return null; return {url,anonKey}; } catch { return null; } };
+  // Restore and validate the public connection settings controls.
+  const API_BASE_KEY = 'farzad-ai-api-base-v1';
+  const API_HEALTH_PATH_KEY = 'farzad-ai-api-health-path-v1';
+  try {
+    $('apiBase').value = localStorage.getItem(API_BASE_KEY) || '';
+    $('healthPath').value = localStorage.getItem(API_HEALTH_PATH_KEY) || '/api/health';
+  } catch (_) {}
+
+  $('saveSupabaseConfig').addEventListener('click', () => {
+    const url = $('supabaseProjectUrl').value.trim().replace(/\/+$/, '');
+    const anonKey = $('supabaseAnonKey').value.trim();
+    try {
+      const parsed = new URL(url);
+      if (!url || parsed.protocol !== 'https:' || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.host)) {
+        throw new Error('آدرس معتبر پروژه Supabase را با https وارد کنید.');
+      }
+    } catch (error) {
+      authMessage(error.message || 'آدرس Supabase معتبر نیست.');
+      return;
+    }
+    if (!anonKey || anonKey.length < 20) {
+      authMessage('کلید عمومی Anon پروژه را کامل وارد کنید.');
+      return;
+    }
+    if (!persistAuthConfig({ url, anonKey })) {
+      authMessage('ذخیره تنظیمات انجام نشد؛ اجازه ذخیره‌سازی مرورگر را بررسی کنید.');
+      return;
+    }
+    authMessage('✓ تنظیمات عمومی Supabase در همین مرورگر ذخیره شد. کلید service-role یا کلید خصوصی را وارد نکنید.');
+  });
+
+  $('saveApiConfig').addEventListener('click', () => {
+    const rawBase = $('apiBase').value.trim().replace(/\/+$/, '');
+    const rawPath = $('healthPath').value.trim() || '/api/health';
+    try {
+      if (rawBase) {
+        const parsed = new URL(rawBase);
+        const localHost = ['localhost', '127.0.0.1'].includes(parsed.hostname);
+        if (!['https:', ...(localHost ? ['http:'] : [])].includes(parsed.protocol) || parsed.username || parsed.password) {
+          throw new Error('آدرس سرور باید HTTPS باشد؛ فقط localhost می‌تواند HTTP باشد.');
+        }
+      }
+      if (!rawPath.startsWith('/') || rawPath.startsWith('//') || /[?#\s]/.test(rawPath)) {
+        throw new Error('مسیر بررسی اتصال باید مانند /api/health و بدون دامنه یا پارامتر باشد.');
+      }
+      localStorage.setItem(API_BASE_KEY, rawBase);
+      localStorage.setItem(API_HEALTH_PATH_KEY, rawPath);
+      $('apiStatus').textContent = '✓ آدرس سرور و مسیر بررسی اتصال در این مرورگر ذخیره شدند.';
+    } catch (error) {
+      $('apiStatus').textContent = error.message || 'ذخیره آدرس سرور انجام نشد.';
+    }
+  });
+
+  $('testApi').addEventListener('click', async () => {
+    const button = $('testApi');
+    const base = ($('apiBase').value.trim() || window.location.origin).replace(/\/+$/, '');
+    const path = $('healthPath').value.trim() || '/api/health';
+    if (!path.startsWith('/') || path.startsWith('//') || /[?#\s]/.test(path)) {
+      $('apiStatus').textContent = 'مسیر بررسی اتصال معتبر نیست.';
+      return;
+    }
+    button.disabled = true;
+    $('apiStatus').textContent = 'در حال بررسی اتصال به سرور…';
+    try {
+      const response = await fetch(base + path, { method: 'GET', headers: { Accept: 'application/json' } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || ('پاسخ سرور: HTTP ' + response.status));
+      $('apiStatus').textContent = '✓ سرور پاسخ داد. وضعیت HTTP: ' + response.status +
+        (data.supabaseConfigured === true ? ' · تنظیمات Supabase سمت سرور شناسایی شد.' :
+         data.supabaseConfigured === false ? ' · تنظیمات محرمانه Supabase سمت سرور هنوز کامل نیست.' : '');
+    } catch (error) {
+      $('apiStatus').textContent = 'اتصال بررسی نشد: ' + (error.message || 'خطای شبکه یا مسیر نادرست.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   // Always return confirmation links to the exact host currently serving this app (Netlify, Cloudflare Pages, or another approved host).
   const authConfirmationRedirect = () => { const url = new URL(window.location.pathname, window.location.origin); url.searchParams.set('auth', 'confirmed'); return url.toString(); };
   async function supabaseAuthFetch(path, body) { const cfg=supabaseConfig(); if(!cfg) throw new Error('ابتدا آدرس Supabase و کلید عمومی را ذخیره کنید.'); const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),15000); let response; try { response=await fetch(cfg.url+path,{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:controller.signal}); } catch(error) { if(error&&error.name==='AbortError') throw new Error('پاسخ Supabase پس از ۱۵ ثانیه نرسید؛ اتصال اینترنت یا دسترسی به سرویس را بررسی کنید.'); throw new Error('ارتباط با Supabase برقرار نشد؛ اینترنت، آدرس پروژه و کلید عمومی را بررسی کنید.'); } finally { clearTimeout(timer); } const data=await response.json().catch(()=>({})); if(!response.ok) { const message=data.msg||data.message||data.error_description||data.error; if(response.status===400) throw new Error(message||'ایمیل یا رمز عبور پذیرفته نشد؛ اطلاعات ورود را بررسی کنید.'); if(response.status===401) throw new Error(message||'کلید عمومی Supabase معتبر نیست یا دسترسی رد شده است.'); throw new Error(message||('درخواست حساب ناموفق بود؛ کد پاسخ '+response.status)); } return data; }
@@ -943,3 +1020,337 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
         fallbackDeleted = localStorage.getItem(STORAGE_KEY) === null;
+      } catch (_) { /* Report partial deletion below. */ }
+
+      if (dbDeleted && fallbackDeleted) {
+        setNotice('ذخیره آخرین پروژه از این مرورگر پاک شد. فایل انتخاب‌شده فعلی در فرم باقی می‌ماند.');
+      } else if (fallbackDeleted) {
+        setNotice('نسخه پشتیبان پاک شد، اما حذف اطلاعات پایگاه داده تأیید نشد؛ ممکن است بخشی از ذخیره باقی مانده باشد.');
+      } else {
+        setNotice('پاک‌کردن کامل ذخیره‌سازی تأیید نشد؛ ممکن است اطلاعاتی در مرورگر باقی مانده باشد.');
+      }
+    } finally {
+      busy = false;
+      $('clearProject').disabled = false;
+      $('saveProject').disabled = false;
+      $('restoreProject').disabled = false;
+      $('generate').disabled = false;
+    }
+  });
+  window.addEventListener('beforeunload', clearPreviewUrl);
+  setMode('image');
+})();
+
+
+// Local production tools: poster renderer, browser speech and slideshow video.
+(() => {
+ 'use strict'; const $=id=>document.getElementById(id); let posterPhoto=null, videoBlob=null, videoUrl=null, activeRecorder=null, videoCancelRequested=false;
+ const poster=$('posterCanvas'), pctx=poster.getContext('2d');
+ function drawPoster(){const [w,h]=$('posterSize').value.split(',').map(Number);poster.width=w;poster.height=h;const bg=$('posterBg').value,accent=$('posterAccent').value; pctx.fillStyle=bg;pctx.fillRect(0,0,w,h);
+  const grad=pctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#ffffff10');grad.addColorStop(1,accent+'55');pctx.fillStyle=grad;pctx.fillRect(0,0,w,h);
+  if(posterPhoto){const scale=Math.max(w/posterPhoto.width,h/posterPhoto.height),sw=posterPhoto.width*scale,sh=posterPhoto.height*scale;pctx.globalAlpha=.38;pctx.drawImage(posterPhoto,(w-sw)/2,(h-sh)/2,sw,sh);pctx.globalAlpha=1;}
+  pctx.fillStyle='#00000055';pctx.fillRect(0,h*.12,w,h*.76);pctx.textAlign='center';pctx.direction='rtl';pctx.fillStyle=accent;pctx.font=`bold ${Math.round(w*.055)}px Tahoma,Arial`;pctx.fillText('✦  استودیو خلاقیت  ✦',w/2,h*.25);
+  pctx.fillStyle='#ffffff';let title=$('posterTitle').value||'عنوان پوستر';let max=Math.round(w*.78),font=Math.round(w*.09);pctx.font=`bold ${font}px Tahoma,Arial`;while(pctx.measureText(title).width>max&&font>22){font-=2;pctx.font=`bold ${font}px Tahoma,Arial`;}
+  const words=title.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(pctx.measureText(test).width>max&&line){lines.push(line);line=word}else line=test;}if(line)lines.push(line);let y=h*.43;pctx.font=`bold ${font}px Tahoma,Arial`;for(const l of lines){pctx.fillText(l,w/2,y);y+=font*1.45;}
+  pctx.fillStyle='#f1edf8';pctx.font=`${Math.round(w*.038)}px Tahoma,Arial`;const sub=$('posterSub').value;const subLines=[];let sl='';for(const word of sub.split(/\s+/)){const t=sl?sl+' '+word:word;if(pctx.measureText(t).width>max&&sl){subLines.push(sl);sl=word}else sl=t;}if(sl)subLines.push(sl);y+=font*.7;for(const l of subLines.slice(0,4)){pctx.fillText(l,w/2,y);y+=Math.round(w*.055);}
+  pctx.fillStyle=accent;pctx.fillRect(w*.28,h*.78,w*.44,Math.max(3,w*.004));pctx.fillStyle='#fff';pctx.font=`bold ${Math.round(w*.032)}px Tahoma,Arial`;pctx.fillText($('posterBrand').value||' ',w/2,h*.84);pctx.fillStyle='#ffffff99';pctx.font=`${Math.round(w*.02)}px Tahoma,Arial`;pctx.fillText('CREATIVE AI STUDIO',w/2,h*.91);
+ }
+ ['posterTitle','posterSub','posterBrand','posterBg','posterAccent','posterSize'].forEach(id=>$(id).addEventListener('input',drawPoster));
+ $('posterImage').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||(f.size<=0||f.size>15*1024*1024)){e.target.value='';alert('فقط PNG، JPG یا WEBP تا حداکثر ۱۵ مگابایت مجاز است.');return;}const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(im.naturalWidth>12000||im.naturalHeight>12000||im.naturalWidth*im.naturalHeight>40000000){URL.revokeObjectURL(u);e.target.value='';alert('ابعاد تصویر بیش از حد مجاز است.');return;}posterPhoto=im;drawPoster();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);e.target.value='';alert('تصویر قابل خواندن نیست')};im.src=u;});$('renderPoster').onclick=drawPoster;$('downloadPoster').onclick=()=>{drawPoster();poster.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='farzad-ai-poster.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},'image/png')};drawPoster();
+ window.__farzadRestoreAssets = async (assets) => {
+   const assignFiles = (input, files) => {
+     if (!files?.length) { input.value=''; return; }
+     const transfer = new DataTransfer(); files.forEach(file => transfer.items.add(file)); input.files = transfer.files;
+     input.dispatchEvent(new Event('change', { bubbles:true }));
+   };
+   if (assets.posterImage instanceof Blob && assets.posterImage.size <= 15*1024*1024) {
+     const f = new File([assets.posterImage], assets.posterImage.name || ('poster-reference.'+(assets.posterImage.type==='image/png'?'png':assets.posterImage.type==='image/webp'?'webp':'jpg')), {type:assets.posterImage.type});
+     assignFiles($('posterImage'), [f]);
+   } else $('posterImage').value='';
+   const videoFiles = Array.isArray(assets.videoImages) ? assets.videoImages.filter(f => f instanceof Blob && f.size>0 && f.size<=15*1024*1024).slice(0,12).map((b,i)=>new File([b], b.name || ('scene-'+(i+1)), {type:b.type})) : [];
+   assignFiles($('videoImages'), videoFiles);
+ };
+ function say(text,lang,rate,status){if(!('speechSynthesis'in window)){status.textContent='مرورگر شما از گفتار پشتیبانی نمی‌کند.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;u.onstart=()=>status.textContent='در حال پخش گفتار…';u.onend=()=>status.textContent='پخش گفتار پایان یافت.';u.onerror=()=>status.textContent='پخش گفتار انجام نشد؛ تنظیمات صدای دستگاه را بررسی کنید.';speechSynthesis.speak(u)}
+ $('playSpeech').onclick=()=>{const t=$('speechInput').value.trim();if(!t){$('speechStatus').textContent='ابتدا متن را وارد کنید.';return;}say(t,$('speechLang').value,Number($('speechRate').value),$('speechStatus'))};$('haltSpeech').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();$('speechStatus').textContent='گفتار متوقف شد.'};$('copySpeech').onclick=async()=>{try{await navigator.clipboard.writeText($('speechInput').value);$('speechStatus').textContent='متن کپی شد.'}catch(_){$('speechStatus').textContent='کپی خودکار ممکن نیست؛ متن را دستی انتخاب کنید.'}};
+ $('speakText').onclick=()=>{const t=$('voiceText').value.trim();if(t)say(t,'fa-IR',1,$('videoStatus'));else $('videoStatus').textContent='متن گویندگی را وارد کنید.'};$('stopSpeak').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
+ $('videoImages').addEventListener('change',e=>{
+   const files=[...e.target.files];
+   const total=files.reduce((sum,file)=>sum+file.size,0);
+   const invalid=files.length>12 || total>100*1024*1024 || files.some(file=>!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>15*1024*1024);
+   if(invalid){e.target.value='';$('videoStatus').textContent='انتخاب نامعتبر بود؛ حداکثر ۱۲ تصویر PNG/JPG/WEBP، هرکدام تا ۱۵ مگابایت و مجموعاً تا ۱۰۰ مگابایت مجاز است.';return;}
+   $('videoStatus').textContent=files.length?`${files.length} تصویر معتبر برای ساخت ویدئو انتخاب شد.`:'هنوز تصویری انتخاب نشده است.';
+ });
+ async function makeVideo(){
+  const files=[...$('videoImages').files];
+  if(!files.length){$('videoStatus').textContent='حداقل یک تصویر انتخاب کنید.';return;}
+  if(files.length>12){$('videoStatus').textContent='حداکثر ۱۲ تصویر برای هر ویدئو مجاز است.';return;}
+  const totalBytes=files.reduce((sum,file)=>sum+file.size,0);
+  if(totalBytes>100*1024*1024 || files.some(file=>!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>15*1024*1024)){
+    $('videoStatus').textContent='فقط PNG، JPG یا WEBP؛ هر تصویر حداکثر ۱۵ مگابایت و مجموع فایل‌ها حداکثر ۱۰۰ مگابایت.';return;
+  }
+  if(!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder){$('videoStatus').textContent='ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود. از Chrome یا Edge جدید استفاده کنید.';return;}
+  const [w,h]=$('videoSize').value.split(',').map(Number),seconds=Number($('sceneSeconds').value),canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+  if(!ctx){$('videoStatus').textContent='ساخت بوم ویدئو ممکن نشد.';return;}
+  const stream=canvas.captureStream(30);let mime='video/webm;codecs=vp9';
+  if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';if(!MediaRecorder.isTypeSupported(mime))mime='';
+  let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());$('videoStatus').textContent='ساخت ضبط‌کننده ممکن نشد: '+e.message;return;}
+  activeRecorder=recorder;videoCancelRequested=false;
+  const chunks=[];let recorderError=null,recordingStarted=false;
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>{recorderError=e.error||new Error('خطای ضبط ویدئو');reject(recorderError)}});
+  $('makeVideo').disabled=true;$('stopVideo').disabled=false;$('downloadVideo').disabled=true;$('videoProgress').style.width='0%';$('videoStatus').textContent='در حال آماده‌سازی تصاویر…';
+  const captions=$('videoCaptions').value.split(/\r?\n/),images=[];
+  try{
+    for(const f of files){
+      if(videoCancelRequested)throw Error('ساخت ویدئو به درخواست شما متوقف شد.');
+      const u=URL.createObjectURL(f),im=new Image();
+      try{await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('یکی از تصاویر قابل خواندن نیست.'));im.src=u});}
+      catch(e){URL.revokeObjectURL(u);throw e;}
+      if(im.naturalWidth>12000||im.naturalHeight>12000||im.naturalWidth*im.naturalHeight>40000000){URL.revokeObjectURL(u);throw Error('ابعاد یکی از تصاویر بیش از حد مجاز است.');}
+      images.push({im,u});
+    }
+    if(!images.length)throw Error('هیچ تصویر معتبری پیدا نشد');
+    recorder.start(1000);recordingStarted=true;
+    for(let i=0;i<images.length;i++){
+      const {im}=images[i],scale=Math.max(w/im.width,h/im.height),dw=im.width*scale,dh=im.height*scale,start=performance.now();
+      while(performance.now()-start<seconds*1000){
+        if(videoCancelRequested)throw Error('ساخت ویدئو به درخواست شما متوقف شد.');
+        ctx.fillStyle='#080810';ctx.fillRect(0,0,w,h);
+        const elapsed=(performance.now()-start)/(seconds*1000),zoom=1+elapsed*.035,zw=dw*zoom,zh=dh*zoom;
+        ctx.drawImage(im,(w-zw)/2,(h-zh)/2,zw,zh);
+        const cap=(captions[i]||'').trim();
+        if(cap){ctx.fillStyle='#00000099';ctx.fillRect(0,h*.76,w,h*.16);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.direction='rtl';ctx.font=`bold ${Math.round(w*.055)}px Tahoma,Arial`;ctx.fillText(cap,w/2,h*.85,w*.88);}
+        await new Promise(r=>setTimeout(r,33));
+        $('videoProgress').style.width=((i+(performance.now()-start)/(seconds*1000))/images.length*100)+'%';
+      }
+    }
+    if(recorder.state!=='inactive')recorder.stop();await done;
+    if(recorderError)throw recorderError;
+    videoBlob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    if(!videoBlob.size)throw Error('فایل ویدئویی خالی تولید شد.');
+    if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);
+    $('videoPreview').src=videoUrl;$('downloadVideo').disabled=false;$('videoProgress').style.width='100%';
+    $('videoStatus').textContent=`ویدئو آماده شد: ${images.length} صحنه · ${(videoBlob.size/1024/1024).toFixed(2)} مگابایت · قالب ${videoBlob.type}`;
+  }catch(e){
+    if(recorder.state!=='inactive'){try{recorder.stop();}catch(_){}}
+    if(recordingStarted)await done.catch(()=>{});
+    $('videoStatus').textContent=(videoCancelRequested?'ساخت ویدئو متوقف شد: ':'ساخت ویدئو ناموفق بود: ')+(e.message||'خطای ناشناخته');
+    $('videoProgress').style.width='0%';
+  }finally{
+    images.forEach(x=>URL.revokeObjectURL(x.u));stream.getTracks().forEach(t=>t.stop());
+    activeRecorder=null;$('makeVideo').disabled=false;$('stopVideo').disabled=true;
+  }
+ }
+ $('stopVideo').onclick=()=>{videoCancelRequested=true;if(activeRecorder&&activeRecorder.state!=='inactive'){try{activeRecorder.stop();}catch(_){}}};
+ $('makeVideo').onclick=makeVideo;$('downloadVideo').onclick=()=>{if(!videoBlob)return;const a=document.createElement('a');a.href=videoUrl;a.download='farzad-ai-video.webm';a.click()};
+ $('saveApiConfig').onclick=()=>{const v=$('apiBase').value.trim();try{if(v&&!['http:','https:'].includes(new URL(v).protocol))throw Error('protocol');localStorage.setItem('farzad-ai-api-base',v);localStorage.setItem('farzad-ai-health-path',$('healthPath').value.trim()||'/api/health');$('apiStatus').textContent='آدرس سرور در همین مرورگر ذخیره شد؛ هیچ کلید API ذخیره نشده است.'}catch(_){$('apiStatus').textContent='آدرس سرور معتبر نیست.'}};try{$('apiBase').value=localStorage.getItem('farzad-ai-api-base')||'';$('healthPath').value=localStorage.getItem('farzad-ai-health-path')||'/api/health';if($('apiBase').value)$('apiStatus').textContent='آدرس سرور ذخیره‌شده آماده بررسی است.'}catch(_){}
+ $('testApi').onclick=async()=>{let base=$('apiBase').value.trim()||window.location.origin,path=$('healthPath').value.trim()||'/api/health';try{const u=new URL(path,base);$('apiStatus').textContent='در حال بررسی…';const r=await fetch(u,{method:'GET',headers:{Accept:'application/json'}});const d=await r.json().catch(()=>({}));$('apiStatus').textContent=!r.ok?`سرور پاسخ داد اما وضعیت HTTP ${r.status} است.`:(d.configured===false?'اتصال برقرار است؛ اما OPENAI_API_KEY در تنظیمات محرمانه Netlify تعریف نشده است.':d.generationEnabled===false?'تابع سرور آماده است؛ تولید تا فعال‌سازی احراز هویت و محدودیت مصرف غیرفعال نگه داشته شده است.':`اتصال برقرار است (HTTP ${r.status})؛ تابع سرور پاسخ می‌دهد.`)}catch(e){$('apiStatus').textContent='اتصال برقرار نشد؛ آدرس، اینترنت، HTTPS و تنظیمات CORS سرور را بررسی کنید.'}};
+ window.addEventListener('beforeunload',()=>{if(videoUrl)URL.revokeObjectURL(videoUrl)});
+})();
+
+</script>
+<!-- ذخیره تنظیمات Supabase همراه با اعتبارسنجی واقعی کلید در Auth Health -->
+<script>
+(function () {
+  'use strict';
+  var button = document.getElementById('saveSupabaseConfig');
+  if (!button) return;
+  var status = document.getElementById('authStatus');
+  var toast = document.getElementById('saveConfigNotice');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'saveConfigNotice';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.style.cssText = 'display:none;margin:12px 0 0;padding:13px 15px;border:1px solid #68d5ad;border-radius:12px;background:#123328;color:#d9ffef;font:bold 14px/1.9 Tahoma,Arial,sans-serif;white-space:normal';
+    if (status && status.parentNode) status.parentNode.insertBefore(toast, status.nextSibling);
+    else button.parentNode.insertAdjacentElement('afterend', toast);
+  }
+  function show(message, success) {
+    if (status) status.textContent = message;
+    toast.textContent = message;
+    toast.style.display = 'block';
+    toast.style.borderColor = success ? '#68d5ad' : '#e5a36d';
+    toast.style.background = success ? '#123328' : '#3a251b';
+    toast.style.color = success ? '#d9ffef' : '#fff0df';
+  }
+  function saveConfig(url, anonKey) {
+    var config = { url: url, anonKey: anonKey };
+    var value = JSON.stringify(config);
+    var localSaved = false;
+    var cookieSaved = false;
+    try {
+      localStorage.setItem('farzad-ai-supabase-config-v1', value);
+      localSaved = localStorage.getItem('farzad-ai-supabase-config-v1') === value;
+    } catch (_) {}
+    try {
+      document.cookie = 'farzad-ai-supabase-config-v1=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+      var item = document.cookie.split('; ').find(function (part) { return part.indexOf('farzad-ai-supabase-config-v1=') === 0; });
+      cookieSaved = !!item && decodeURIComponent(item.substring(item.indexOf('=') + 1)) === value;
+    } catch (_) {}
+    return localSaved || cookieSaved;
+  }
+  button.addEventListener('click', async function (event) {
+    event.preventDefault();
+    var urlField = document.getElementById('supabaseProjectUrl');
+    var keyField = document.getElementById('supabaseAnonKey');
+    var rawUrl = urlField ? urlField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').trim().replace(/^["']|["']$/g, '') : '';
+    var anonKey = keyField ? keyField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, '').trim() : '';
+    // Recover safely if the public key was accidentally pasted into the URL field.
+    if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(rawUrl) && !anonKey) {
+      anonKey = rawUrl;
+      rawUrl = '';
+      if (keyField) keyField.value = anonKey;
+    }
+    // Accept a project reference, a bare Supabase hostname, or a full HTTPS URL.
+    rawUrl = rawUrl.replace(/^Supabase\s*(?:project\s*)?URL\s*:?\s*/i, '').replace(/\s+/g, '');
+    if (!rawUrl) rawUrl = 'https://wrpawynzgophsanbvkvh.supabase.co';
+    else if (/^[a-z0-9-]+$/i.test(rawUrl)) rawUrl = 'https://' + rawUrl + '.supabase.co';
+    else if (/^[a-z0-9-]+\.supabase\.co$/i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+    var url = rawUrl.replace(/\/+$/, '');
+    if (urlField) urlField.value = url;
+    if (keyField && anonKey) keyField.value = anonKey;
+    var oldText = button.textContent;
+    button.disabled = true;
+    button.textContent = 'در حال آزمایش کلید…';
+    try {
+      if (!url) {
+        url = 'https://wrpawynzgophsanbvkvh.supabase.co';
+        if (urlField) urlField.value = url;
+      }
+      var parsed;
+      try { parsed = new URL(url); }
+      catch (_) { throw new Error('آدرس Supabase قابل شناسایی نیست. آدرس کامل پروژه را وارد کنید.'); }
+      if (parsed.protocol !== 'https:' || !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname) || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+        throw new Error('آدرس پروژه باید فقط به شکل https://شناسه.supabase.co باشد.');
+      }
+      if (!/^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(anonKey)) {
+        throw new Error('کلید عمومی Supabase خالی یا نامعتبر است. کلید Publishable یا anon را وارد کنید.');
+      }
+      if (!saveConfig(parsed.origin, anonKey)) {
+        throw new Error('ذخیره‌سازی مرورگر انجام نشد. سایت را مستقیماً در Chrome باز کنید.');
+      }
+      button.textContent = 'در حال بررسی اتصال Supabase…';
+      var controller = new AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, 12000);
+      var response;
+      try {
+        response = await fetch(parsed.origin + '/auth/v1/health', {
+          method: 'GET',
+          headers: { apikey: anonKey, Accept: 'application/json' },
+          cache: 'no-store',
+          signal: controller.signal
+        });
+      } catch (networkError) {
+        show(networkError && networkError.name === 'AbortError'
+          ? 'تنظیمات ذخیره شد، اما بررسی Supabase پس از ۱۲ ثانیه پایان یافت. اینترنت را بررسی کنید و دوباره بزنید.'
+          : 'تنظیمات ذخیره شد، اما اتصال برای آزمایش کلید برقرار نشد. اینترنت را بررسی کنید و دوباره بزنید.', false);
+        return;
+      } finally {
+        window.clearTimeout(timer);
+      }
+      if (response.ok) {
+        show('✓ کلید عمومی پذیرفته شد و تنظیمات Supabase ذخیره شد. اکنون ورود را امتحان کنید.', true);
+      } else if (response.status === 401) {
+        show('کلید در این پروژه پذیرفته نشد (HTTP 401). آدرس پروژه و Publishable key باید از همان پروژه باشند؛ کلید Secret را وارد نکنید.', false);
+      } else {
+        show('تنظیمات ذخیره شد، اما آزمایش Supabase پاسخ HTTP ' + response.status + ' داد. لطفاً دوباره تلاش کنید.', false);
+      }
+    } catch (error) {
+      show('ذخیره/بررسی ناموفق بود: ' + (error && error.message ? error.message : 'خطای نامشخص مرورگر'), false);
+    } finally {
+      button.disabled = false;
+      button.textContent = oldText;
+    }
+  });
+})();
+</script>
+
+
+<!-- farzad-email-latin-normalizer: normalize Persian-script input in the email field -->
+<script>
+(function () {
+  'use strict';
+  var email = document.getElementById('authEmail');
+  if (!email) return;
+  var latin = {
+    'ا':'a','آ':'a','أ':'a','إ':'e','ء':'a','ب':'b','پ':'p','ت':'t','ث':'s',
+    'ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh',
+    'س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f',
+    'ق':'q','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n','و':'v','ه':'h',
+    'ۀ':'h','ة':'h','ی':'y','ي':'y','ى':'y','ئ':'y','ؤ':'v',
+    '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
+    '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'
+  };
+  function normalize(value) {
+    return Array.from(value, function (ch) { return latin[ch] || ch; }).join('');
+  }
+  email.addEventListener('input', function () {
+    var before = email.value;
+    var after = normalize(before);
+    if (after !== before) {
+      var start = email.selectionStart;
+      var end = email.selectionEnd;
+      email.value = after;
+      try {
+        var shift = before.length - after.length;
+        email.setSelectionRange(Math.max(0, start - shift), Math.max(0, end - shift));
+      } catch (_) {}
+    }
+  });
+  email.addEventListener('blur', function () {
+    email.value = normalize(email.value);
+  });
+})();
+</script>
+
+
+<!-- farzad-email-persistence-v1: remember email only; never persist password -->
+<script>
+(function () {
+  'use strict';
+  var email = document.getElementById('authEmail');
+  if (!email) return;
+  var storageKey = 'farzad-ai-login-email-v1';
+  try {
+    var savedEmail = localStorage.getItem(storageKey);
+    if (savedEmail && !email.value) email.value = savedEmail;
+  } catch (_) {}
+  function rememberEmail() {
+    try {
+      var value = email.value.trim();
+      if (value) localStorage.setItem(storageKey, value);
+      else localStorage.removeItem(storageKey);
+    } catch (_) {}
+  }
+  email.addEventListener('input', rememberEmail);
+  email.addEventListener('change', rememberEmail);
+  email.addEventListener('blur', rememberEmail);
+})();
+</script>
+
+
+<!-- farzad-login-feedback-v1: show immediate visible feedback for sign-in clicks -->
+<script>
+(function () {
+  'use strict';
+  var button = document.getElementById('signIn');
+  var status = document.getElementById('authStatus');
+  if (!button || !status) return;
+  button.addEventListener('click', function () {
+    status.textContent = 'درخواست ورود دریافت شد؛ در حال بررسی ایمیل، رمز عبور و اتصال Supabase…';
+    status.style.display = 'block';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'assertive');
+    var message = status.textContent;
+    window.setTimeout(function () {
+      if (status.textContent === message) {
+        status.textContent = 'درخواست ارسال شد اما پاسخی دریافت نشد. اتصال اینترنت و تنظیمات Supabase را بررسی کنید و دوباره تلاش کنید.';
+      }
+    }, 15000);
+  }, true);
+})();
+</script>
+
+</body></html>
