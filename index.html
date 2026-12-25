@@ -174,6 +174,49 @@
   async function supabaseAuthFetch(path, body) { const cfg=supabaseConfig(); if(!cfg) throw new Error('ابتدا آدرس Supabase و کلید عمومی را ذخیره کنید.'); const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),15000); let response; try { response=await fetch(cfg.url+path,{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:controller.signal}); } catch(error) { if(error&&error.name==='AbortError') throw new Error('پاسخ Supabase پس از ۱۵ ثانیه نرسید؛ اتصال اینترنت یا دسترسی به سرویس را بررسی کنید.'); throw new Error('ارتباط با Supabase برقرار نشد؛ اینترنت، آدرس پروژه و کلید عمومی را بررسی کنید.'); } finally { clearTimeout(timer); } const data=await response.json().catch(()=>({})); if(!response.ok) { const message=data.msg||data.message||data.error_description||data.error; if(response.status===400) throw new Error(message||'ایمیل یا رمز عبور پذیرفته نشد؛ اطلاعات ورود را بررسی کنید.'); if(response.status===401) throw new Error(message||'کلید عمومی Supabase معتبر نیست یا دسترسی رد شده است.'); throw new Error(message||('درخواست حساب ناموفق بود؛ کد پاسخ '+response.status)); } return data; }
   async function getValidAuthSession() { let session=readAuthSession(); if(!session?.access_token) return null; const expiresAt=Number(session.expires_at||0); if(expiresAt && expiresAt*1000>Date.now()+60000) return session; if(!session.refresh_token) { saveAuthSession(null); return null; } try { const refreshed=await supabaseAuthFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}); session={...refreshed,user:refreshed.user||session.user,expires_at:Math.floor(Date.now()/1000)+Number(refreshed.expires_in||3600)}; saveAuthSession(session); return session; } catch { saveAuthSession(null); return null; } }
   async function updateAccountUI() { const session=readAuthSession(); $('authAccountLabel').textContent=session?.user?.email||'ورود به حساب کاربری'; $('authCredit').textContent='اعتبار: —'; if(!session?.access_token) { clearMediaLibrary('برای مشاهده آرشیو وارد حساب شوید.'); return; } const valid=await getValidAuthSession(); if(!valid) { $('authAccountLabel').textContent='نشست منقضی شده'; authMessage('نشست منقضی شده است؛ دوباره وارد شوید.'); clearMediaLibrary('نشست معتبر نیست؛ دوباره وارد شوید.'); return; } $('authAccountLabel').textContent=valid.user?.email||'حساب واردشده'; try { const base=($('apiBase').value.trim()||window.location.origin).replace(/\/+$/,''); const r=await fetch(base+'/api/account-balance',{headers:{Authorization:'Bearer '+valid.access_token,Accept:'application/json'}}); const d=await r.json().catch(()=>({})); if(r.ok) $('authCredit').textContent='اعتبار: '+Number(d.balance).toLocaleString('fa-IR'); else authMessage(d.error||'دریافت اعتبار ناموفق بود.'); } catch { authMessage('ارتباط برای دریافت موجودی برقرار نشد.'); } await loadMediaLibrary(0); }
+  async function handleEmailConfirmationReturn() {
+    const query = new URLSearchParams(window.location.search);
+    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const flow = query.get('auth');
+    const error = query.get('error_description') || fragment.get('error_description') || query.get('error') || fragment.get('error');
+    if (error) {
+      authMessage('تأیید ایمیل انجام نشد: ' + error);
+      return;
+    }
+    if (flow !== 'confirmed' && fragment.get('type') !== 'signup') return;
+    const accessToken = fragment.get('access_token');
+    const refreshToken = fragment.get('refresh_token');
+    if (!accessToken) {
+      authMessage('لینک به سایت برگشت، اما توکن تأیید دریافت نشد. از دکمه «ارسال مجدد ایمیل تأیید» استفاده کنید و لینک تازه را باز کنید.');
+      return;
+    }
+    const cfg = supabaseConfig();
+    if (!cfg) {
+      authMessage('لینک تأیید باز شد، اما تنظیمات Supabase در این مرورگر موجود نیست. ابتدا تنظیمات حساب را ذخیره کنید.');
+      return;
+    }
+    try {
+      const response = await fetch(cfg.url + '/auth/v1/user', {
+        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + accessToken, Accept: 'application/json' }
+      });
+      const user = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(user.message || user.msg || 'توکن تأیید معتبر نیست یا منقضی شده است.');
+      const expiresIn = Number(fragment.get('expires_in') || 3600);
+      saveAuthSession({
+        access_token: accessToken,
+        refresh_token: refreshToken || '',
+        token_type: fragment.get('token_type') || 'bearer',
+        expires_in: expiresIn,
+        expires_at: Math.floor(Date.now() / 1000) + expiresIn,
+        user
+      });
+      window.history.replaceState({}, document.title, window.location.pathname);
+      await updateAccountUI();
+      authMessage('✓ ایمیل با موفقیت تأیید شد. حساب شما فعال است و می‌توانید وارد استودیو شوید.');
+    } catch (error) {
+      authMessage('بازگشت از تأیید انجام شد، اما تکمیل ورود ممکن نشد: ' + (error.message || 'خطای نامشخص'));
+    }
+  }
   $('saveSupabaseConfig').addEventListener('click', (event) => {
     event.preventDefault();
     const button = $('saveSupabaseConfig');
@@ -201,7 +244,26 @@
     }
   });
   $('signUp').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||password.length<8) throw new Error('ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(window.location.origin+'/?auth=confirmed'),{email,password}); if(data.session){saveAuthSession({...data.session,user:data.user||data.session.user,expires_at:Math.floor(Date.now()/1000)+Number(data.session.expires_in||3600)}); await updateAccountUI(); authMessage('ثبت‌نام و ورود انجام شد.');} else authMessage('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کنید و سپس وارد شوید.'); }catch(e){authMessage(e.message||'ثبت‌نام ناموفق بود.');}};
-  $('resendConfirmation').onclick=async()=>{try{const email=$('authEmail').value.trim();if(!email)throw new Error('ابتدا ایمیل حساب خود را وارد کنید.');await supabaseAuthFetch('/auth/v1/resend?redirect_to='+encodeURIComponent(window.location.origin+'/?auth=confirmed'),{type:'signup',email});authMessage('درخواست ارسال مجدد ثبت شد. صندوق ورودی و پوشه هرزنامه ایمیل را بررسی کنید.');}catch(e){authMessage(e.message||'ارسال مجدد ایمیل تأیید ناموفق بود.');}};
+  $('resendConfirmation').onclick=async()=>{
+    const button=$('resendConfirmation');
+    const originalText=button.textContent;
+    try {
+      const email=$('authEmail').value.trim();
+      if(!email) throw new Error('ابتدا ایمیل حساب خود را وارد کنید.');
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('نشانی ایمیل را بررسی کنید.');
+      button.disabled=true;
+      button.textContent='در حال ارسال…';
+      const redirectUrl=new URL('/',window.location.origin);
+      redirectUrl.searchParams.set('auth','confirmed');
+      await supabaseAuthFetch('/auth/v1/resend?redirect_to='+encodeURIComponent(redirectUrl.toString()),{type:'signup',email});
+      authMessage('✓ درخواست ایمیل تأیید برای '+email+' ارسال شد. فقط تازه‌ترین ایمیل را باز کنید؛ لینک‌های قدیمی ممکن است منقضی شده باشند. پوشه هرزنامه را هم بررسی کنید.');
+    } catch(e) {
+      authMessage(e.message||'ارسال مجدد ایمیل تأیید ناموفق بود.');
+    } finally {
+      button.disabled=false;
+      button.textContent=originalText;
+    }
+  };
   $('signIn').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||!password) throw new Error('ایمیل و رمز عبور را وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/token?grant_type=password',{email,password}); saveAuthSession({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)}); await updateAccountUI(); authMessage('ورود موفق بود.');}catch(e){authMessage(e.message||'ورود ناموفق بود.');}};
   $('signOut').onclick=async()=>{try{const session=readAuthSession(),cfg=supabaseConfig(); if(session?.access_token&&cfg) await fetch(cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+session.access_token}}).catch(()=>{});}finally{saveAuthSession(null);updateAccountUI();authMessage('از حساب خارج شدید.');}};
   $('refreshBalance').onclick=()=>updateAccountUI();
@@ -233,6 +295,7 @@
   $('adminLoadTransactions').onclick=async()=>{const body=$('adminTransactionsBody');body.innerHTML='<tr><td colspan="4" style="padding:12px;color:var(--muted)">در حال دریافت…</td></tr>';try{const d=await adminFetch('admin-transactions?limit=50&offset=0');const rows=Array.isArray(d.transactions)?d.transactions:[];body.innerHTML='';if(!rows.length){body.innerHTML='<tr><td colspan="4" style="padding:12px;color:var(--muted)">تراکنشی یافت نشد.</td></tr>';return;}for(const tx of rows){const tr=document.createElement('tr');const date=tx.created_at?new Date(tx.created_at).toLocaleString('fa-IR'):'—';for(const value of [tx.email||tx.user_id||'—',Number(tx.delta||0).toLocaleString('fa-IR'),tx.reason||'—',date]){const td=document.createElement('td');td.style.cssText='padding:9px;border-bottom:1px solid var(--line);text-align:right;word-break:break-word';td.textContent=String(value);tr.appendChild(td);}body.appendChild(tr);}}catch(e){body.innerHTML='<tr><td colspan="4" style="padding:12px;color:var(--muted)">گزارش در دسترس نیست.</td></tr>';adminStatus(e.message||'تراکنش‌ها دریافت نشد.');}};
   $('adminSearch').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminUsers();});
   $('grantCreditsBtn').onclick=async()=>{const btn=$('grantCreditsBtn'),targetUserId=$('grantUserId').value.trim(),credits=Number($('grantAmount').value),reason=$('grantReason').value.trim();if(!targetUserId||!Number.isSafeInteger(credits)||credits<1||credits>1000000||reason.length<3){adminStatus('شناسه کاربر، اعتبار صحیح و دلیل حداقل ۳ کاراکتری وارد کنید.');return;}btn.disabled=true;try{const data=await adminFetch('admin-grant-credits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({targetUserId,credits,reason,operationKey:crypto.randomUUID()})});adminStatus(data.message||'شارژ ثبت شد.');await loadAdminUsers();await updateAccountUI();}catch(e){adminStatus(e.message||'شارژ اعتبار ناموفق بود.');}finally{btn.disabled=false;}};
+  handleEmailConfirmationReturn();
   updateAccountUI();
   const tabs = [...document.querySelectorAll('.tab')];
   const fields = {
