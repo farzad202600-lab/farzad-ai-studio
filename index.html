@@ -217,7 +217,7 @@
       authMessage('بازگشت از تأیید انجام شد، اما تکمیل ورود ممکن نشد: ' + (error.message || 'خطای نامشخص'));
     }
   }
-  $('signUp').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||password.length<8) throw new Error('ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(window.location.origin+'/?auth=confirmed'),{email,password}); if(data.session){saveAuthSession({...data.session,user:data.user||data.session.user,expires_at:Math.floor(Date.now()/1000)+Number(data.session.expires_in||3600)}); await updateAccountUI(); authMessage('ثبت‌نام و ورود انجام شد.');} else authMessage('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کنید و سپس وارد شوید.'); }catch(e){authMessage(e.message||'ثبت‌نام ناموفق بود.');}};
+  $('signUp').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||password.length<8) throw new Error('ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/signup?redirect_to='+encodeURIComponent('https://superlative-axolotl-0e5617.netlify.app/?auth=confirmed'),{email,password}); if(data.session){saveAuthSession({...data.session,user:data.user||data.session.user,expires_at:Math.floor(Date.now()/1000)+Number(data.session.expires_in||3600)}); await updateAccountUI(); authMessage('ثبت‌نام و ورود انجام شد.');} else authMessage('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کنید و سپس وارد شوید.'); }catch(e){authMessage(e.message||'ثبت‌نام ناموفق بود.');}};
   $('resendConfirmation').onclick=async()=>{
     const button=$('resendConfirmation');
     const originalText=button.textContent;
@@ -227,7 +227,7 @@
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('نشانی ایمیل را بررسی کنید.');
       button.disabled=true;
       button.textContent='در حال ارسال…';
-      const redirectUrl=new URL('/',window.location.origin);
+      const redirectUrl=new URL('https://superlative-axolotl-0e5617.netlify.app/');
       redirectUrl.searchParams.set('auth','confirmed');
       await supabaseAuthFetch('/auth/v1/resend?redirect_to='+encodeURIComponent(redirectUrl.toString()),{type:'signup',email});
       authMessage('✓ درخواست ایمیل تأیید برای '+email+' ارسال شد. فقط تازه‌ترین ایمیل را باز کنید؛ لینک‌های قدیمی ممکن است منقضی شده باشند. پوشه هرزنامه را هم بررسی کنید.');
