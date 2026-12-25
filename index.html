@@ -217,32 +217,6 @@
       authMessage('بازگشت از تأیید انجام شد، اما تکمیل ورود ممکن نشد: ' + (error.message || 'خطای نامشخص'));
     }
   }
-  $('saveSupabaseConfig').addEventListener('click', (event) => {
-    event.preventDefault();
-    const button = $('saveSupabaseConfig');
-    const cfg = supabaseConfig();
-    if (!cfg) {
-      authMessage('ذخیره نشد: آدرس HTTPS و کلید عمومی Supabase را کامل وارد کنید.');
-      return;
-    }
-    button.disabled = true;
-    button.textContent = 'در حال ذخیره…';
-    try {
-      const saved = persistAuthConfig(cfg);
-      const check = readAuthConfig();
-      const verified = !!saved && check.url === cfg.url && check.anonKey === cfg.anonKey;
-      if (verified) {
-        authMessage('✓ تنظیمات Supabase ذخیره و بررسی شد. اکنون صفحه را تازه‌سازی کنید.');
-      } else {
-        authMessage('ذخیره‌سازی مرورگر انجام نشد. لطفاً سایت را در Chrome باز کنید و دسترسی ذخیره‌سازی مرورگر را محدود نکنید.');
-      }
-    } catch (error) {
-      authMessage('خطا هنگام ذخیره تنظیمات: ' + (error?.message || 'دسترسی مرورگر مسدود است.'));
-    } finally {
-      button.disabled = false;
-      button.textContent = 'ذخیره تنظیمات حساب';
-    }
-  });
   $('signUp').onclick=async()=>{try{const email=$('authEmail').value.trim(),password=$('authPassword').value; if(!email||password.length<8) throw new Error('ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.'); const data=await supabaseAuthFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(window.location.origin+'/?auth=confirmed'),{email,password}); if(data.session){saveAuthSession({...data.session,user:data.user||data.session.user,expires_at:Math.floor(Date.now()/1000)+Number(data.session.expires_in||3600)}); await updateAccountUI(); authMessage('ثبت‌نام و ورود انجام شد.');} else authMessage('ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کنید و سپس وارد شوید.'); }catch(e){authMessage(e.message||'ثبت‌نام ناموفق بود.');}};
   $('resendConfirmation').onclick=async()=>{
     const button=$('resendConfirmation');
@@ -1104,7 +1078,6 @@
   }
   button.addEventListener('click', async function (event) {
     event.preventDefault();
-    event.stopImmediatePropagation();
     var urlField = document.getElementById('supabaseProjectUrl');
     var keyField = document.getElementById('supabaseAnonKey');
     var rawUrl = urlField ? urlField.value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').trim().replace(/^["']|["']$/g, '') : '';
@@ -1175,7 +1148,7 @@
       button.disabled = false;
       button.textContent = oldText;
     }
-  }, true);
+  });
 })();
 </script>
 
