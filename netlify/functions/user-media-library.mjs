@@ -45,7 +45,8 @@ export default async (request) => {
     if (status === 404 || code === 'PGRST202' || code === '42883') {
       return response(503, { error: 'تابع کتابخانه رسانه در Supabase نصب نشده است. مهاجرت 202611190012_user_media_library.sql باید در SQL Editor اجرا شود.', code: 'MEDIA_LIBRARY_MIGRATION_MISSING' });
     }
-    return response(503, { error: 'ارتباط با پایگاه داده کتابخانه رسانه برقرار نشد. متغیرهای محرمانه Supabase و دسترسی تابع را بررسی کنید.', code: 'MEDIA_LIBRARY_DATABASE_UNAVAILABLE' });
+    const safeCode = /^[A-Z0-9_]{3,40}$/.test(code) ? code : 'UNKNOWN';
+    return response(503, { error: `ارتباط با پایگاه داده کتابخانه رسانه برقرار نشد (HTTP ${status || 'نامشخص'}؛ ${safeCode}). متغیرهای محرمانه Supabase و دسترسی تابع را بررسی کنید.`, code: 'MEDIA_LIBRARY_DATABASE_UNAVAILABLE', upstreamStatus: status || null, upstreamCode: safeCode });
   }
   if (!Array.isArray(rows)) return response(503, { error: 'ساختار فهرست رسانه‌ها معتبر نیست.', code: 'MEDIA_LIBRARY_INVALID_RESPONSE' });
   const hasMore = rows.length > limit;
