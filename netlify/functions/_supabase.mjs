@@ -31,7 +31,9 @@ export function getSupabaseConfig() {
 
 export async function verifySupabaseUser(request, config) {
   const authorization = request.headers.get('authorization') || '';
-  const match = authorization.match(/^Bearer\s+([\w.-]+)$/i);
+  // Some hosting/proxy paths may omit Authorization; accept the same short-lived user JWT via a dedicated HTTPS header.
+  const fallbackToken = request.headers.get('x-studio-user-token') || '';
+  const match = authorization.match(/^Bearer\s+([\w.-]+)$/i) || (fallbackToken ? fallbackToken.match(/^([\w.-]+)$/) : null);
   if (!match) return { ok: false, status: 401, error: 'برای استفاده از این قابلیت باید وارد حساب کاربری شوید.' };
   try {
     const upstream = await fetch(`${config.url}/auth/v1/user`, {
